@@ -23,6 +23,9 @@ export function Footer() {
       return
     }
 
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=muhsinpootheri@gmail.com&su=Inquiry%20from%20Portfolio&body=Hello,%20please%20get%20in%20touch%20with%20me%20regarding%20a%20project.%20My%20email%20is%20${encodeURIComponent(emailAddress)}.`
+    window.open(gmailUrl, "_blank", "noopener,noreferrer")
+
     setIsSubmitted(true)
     setEmailAddress("")
   }
@@ -34,15 +37,15 @@ export function Footer() {
           <div className="bg-card border border-accent/20 rounded-lg p-8 shadow-lg relative overflow-hidden">
             <div className="absolute top-0 right-0 w-24 h-24 bg-accent/5 rounded-full blur-xl pointer-events-none" />
             <h3 className="text-xl font-bold tracking-wide text-foreground text-gradient mb-3">
-              GUILD CONTRACT HIRE ME
+              HIRE ME
             </h3>
             <p className="text-foreground/70 text-sm leading-relaxed mb-6">
-              Level up your next campaign. Whether you need a game developer to write clean, performant logic, design interactive systems, or build state-of-the-art web platforms, I am ready to join your guild. Submit your email below to send a quest proposal directly to my inbox.
+              Whether you need a developer to write clean, performant logic, design interactive systems, or build state-of-the-art web platforms, I am ready to join your team. Enter your email address below to get in touch.
             </p>
             {isSubmitted ? (
               <div className="flex items-center gap-3 bg-accent/10 border border-accent/30 rounded p-4 text-accent text-sm animate-pulse">
                 <Check className="w-5 h-5" />
-                <span>Quest dispatched successfully I will reach out soon.</span>
+                <span>Thank you Your email was submitted successfully. I will get in touch with you soon.</span>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -59,7 +62,7 @@ export function Footer() {
                     className="bg-accent border border-foreground/20 text-secondary font-bold px-5 py-2.5 rounded flex items-center justify-center gap-2 hover:scale-105 hover-glow transition-all duration-300 whitespace-nowrap"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Send Contract</span>
+                    <span>Send Email</span>
                   </button>
                 </div>
                 {errorMessage && <p className="text-red-400 text-xs mt-1">{errorMessage}</p>}

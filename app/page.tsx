@@ -27,6 +27,16 @@ function GameContent() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      const activeElement = document.activeElement
+      if (
+        activeElement &&
+        (activeElement.tagName === "INPUT" ||
+          activeElement.tagName === "TEXTAREA" ||
+          (activeElement as HTMLElement).isContentEditable)
+      ) {
+        return
+      }
+
       if (event.key === "m" || event.key === "M") {
         if (state.gameStarted) {
           setShowMap((previousValue) => !previousValue)
