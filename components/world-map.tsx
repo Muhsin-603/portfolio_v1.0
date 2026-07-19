@@ -1,7 +1,7 @@
 "use client"
 
 import { useGame } from "@/lib/game-context"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 
 interface MapLocation {
   id: string
@@ -97,6 +97,24 @@ export function WorldMap({ onNavigate, currentSection }: WorldMapProps) {
   const { state, visitArea, discoverLore, incrementClick, findSecret } = useGame()
   const [hoveredLocation, setHoveredLocation] = useState<string | null>(null)
   const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; delay: number }>>([])
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!containerRef.current) return
+
+    const activeLoc = locations.find((loc) => loc.id === currentSection)
+    if (!activeLoc) return
+
+    const container = containerRef.current
+    const canvasWidth = 800
+    const nodeX = (activeLoc.x / 100) * canvasWidth
+
+    const scrollTarget = nodeX - container.clientWidth / 2
+    container.scrollTo({
+      left: Math.max(0, scrollTarget),
+      behavior: "smooth",
+    })
+  }, [currentSection])
 
   useEffect(() => {
     const newParticles = Array.from({ length: 20 }, (_unused, index) => ({
@@ -125,7 +143,7 @@ export function WorldMap({ onNavigate, currentSection }: WorldMapProps) {
   }
 
   return (
-    <div className="relative w-full min-h-[calc(100vh-7rem)] bg-secondary overflow-x-auto" data-lenis-prevent>
+    <div ref={containerRef} className="relative w-full min-h-[calc(100vh-7rem)] bg-secondary overflow-x-auto" data-lenis-prevent>
       <div className="relative w-[800px] md:w-full min-h-[800px]">
         <div
           className="absolute inset-0 opacity-10"
