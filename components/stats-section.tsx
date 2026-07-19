@@ -96,12 +96,12 @@ export function StatsSection({ isActive }: StatsSectionProps) {
 
           <div className="mt-6 pt-4 border-t border-accent/20">
             <h4 className="text-accent text-xs tracking-wider mb-2">BACKSTORY</h4>
-            <p className="text-foreground/60 text-sm leading-relaxed">
-              I started out curious more than confident, the kind of person who pulled things apart just to see how they worked.
-              Code, stories, designs—none of them were goals at first, just places to hide and explore.
-              I learned by breaking things, overthinking them, fixing them late at night, and then doing it all again the next day a little better. Sometimes I moved fast, sometimes I stalled, but I never stopped building.
-              Somewhere between unfinished projects and small wins, I realized I wasn&apos;t chasing perfection—I was shaping myself. Not loud, not flashy, just steady.
-              Still learning. Still becoming.
+            <p className="text-foreground/60 text-sm leading-relaxed whitespace-pre-line">
+              Curiosity is the thread that runs through everything I do.{"\n\n"}
+              I enjoy understanding how things work, whether that&apos;s a piece of software, a game mechanic, a design decision, or even the small details people rarely notice. That curiosity often turns into projects. Sometimes they&apos;re games, sometimes developer tools or web platforms. The technology changes, but the motivation I have rarely does. I like creating things that solve problems, spark curiosity, or simply make someone&apos;s experience a little better.{"\n\n"}
+              I&apos;m drawn to both logic and creativity. I enjoy writing code just as much as thinking about design, storytelling, and the way people interact with what they use. To me, making things is fun.{"\n\n"}
+              I&apos;m still exploring, still experimenting, and still finding better ways to build. Every project leaves me with more questions than answers, and yeah I think that&apos;s how it is.{"\n\n"}
+              It means there&apos;s always something new to learn, improve, and create.
             </p>
           </div>
         </div>

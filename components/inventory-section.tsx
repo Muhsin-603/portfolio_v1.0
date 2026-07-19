@@ -253,7 +253,7 @@ export function InventorySection({ isActive }: InventorySectionProps) {
           >
             <button
               onClick={() => setSelectedProject(null)}
-              className="absolute top-4 right-4 text-foreground/60 hover:text-foreground text-2xl"
+              className="absolute -top-3 -right-3 z-50 w-8 h-8 rounded-full border-2 border-accent bg-secondary flex items-center justify-center hover:bg-accent/20 transition-all duration-300 shadow-md shadow-accent/30 text-accent font-bold text-lg"
             >
               ×
             </button>
