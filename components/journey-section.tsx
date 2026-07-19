@@ -163,7 +163,7 @@ export function JourneySection({ isActive }: JourneySectionProps) {
       </div>
 
       <div className="max-w-4xl mx-auto relative">
-        <div className="absolute left-1/2 top-0 bottom-0 w-px bg-accent/30 transform -translate-x-1/2" />
+        <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-accent/30 transform -translate-x-1/2 md:translate-x-0" />
 
         <div className="space-y-12">
           {milestones.map((milestone, index) => {
@@ -173,16 +173,16 @@ export function JourneySection({ isActive }: JourneySectionProps) {
             return (
               <div
                 key={milestone.id}
-                className={`flex items-center gap-8 transition-all duration-700 ${
+                className={`flex flex-col md:flex-row items-stretch md:items-center gap-4 md:gap-8 transition-all duration-700 relative pl-10 md:pl-0 ${
                   isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-                } ${isLeft ? "flex-row" : "flex-row-reverse"}`}
+                } ${isLeft ? "md:flex-row" : "md:flex-row-reverse"}`}
               >
-                <div className={`flex-1 ${isLeft ? "text-right" : "text-left"}`}>
+                <div className={`flex-1 ${isLeft ? "md:text-right" : "text-left"}`}>
                   <div
-                    className={`inline-block bg-secondary/50 border ${typeColors[milestone.type]} p-4 max-w-sm
+                    className={`bg-secondary/50 border ${typeColors[milestone.type]} p-4 w-full md:max-w-sm inline-block
                       hover:scale-105 transition-transform duration-300`}
                   >
-                    <div className={`flex items-center gap-2 mb-2 ${isLeft ? "justify-end" : "justify-start"}`}>
+                    <div className={`flex items-center gap-2 mb-2 ${isLeft ? "md:justify-end" : "justify-start"}`}>
                       <span className={`text-xs ${typeColors[milestone.type]}`}>{milestone.year}</span>
                       <span className={typeColors[milestone.type]}>{typeIcons[milestone.type]}</span>
                     </div>
@@ -191,14 +191,14 @@ export function JourneySection({ isActive }: JourneySectionProps) {
                   </div>
                 </div>
 
-                <div className="relative z-10">
+                <div className="absolute left-[9px] top-6 md:relative md:left-auto md:top-auto z-10 flex items-center justify-center">
                   <div
-                    className={`w-4 h-4 ${typeColors[milestone.type]} border-2 bg-secondary rotate-45
+                    className={`w-3 h-3 md:w-4 md:h-4 ${typeColors[milestone.type]} border-2 bg-secondary rotate-45
                       transform transition-all duration-300 hover:scale-150`}
                   />
                 </div>
 
-                <div className="flex-1" />
+                <div className="hidden md:block flex-1" />
               </div>
             )
           })}

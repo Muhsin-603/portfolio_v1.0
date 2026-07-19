@@ -42,7 +42,7 @@ export function GameNavigation({ currentSection, onNavigate, isHudHidden }: Game
               <button
                 key={item.id}
                 onClick={() => onNavigate(item.id)}
-                className={`px-2 md:px-4 py-1 text-xs md:text-sm transition-all duration-300 relative
+                className={`px-1.5 sm:px-2 md:px-4 py-1 text-[10px] sm:text-xs md:text-sm transition-all duration-300 relative
                   ${isActive ? "text-accent" : "text-foreground/60 hover:text-foreground"}
                 `}
               >

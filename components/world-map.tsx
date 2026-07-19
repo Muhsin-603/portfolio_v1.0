@@ -125,8 +125,8 @@ export function WorldMap({ onNavigate, currentSection }: WorldMapProps) {
   }
 
   return (
-    <div className="relative w-full min-h-[calc(100vh-7rem)] bg-secondary overflow-x-hidden">
-      <div className="relative w-full" style={{ minHeight: "800px" }}>
+    <div className="relative w-full min-h-[calc(100vh-7rem)] bg-secondary overflow-x-auto" data-lenis-prevent>
+      <div className="relative w-[800px] md:w-full min-h-[800px]">
         <div
           className="absolute inset-0 opacity-10"
           style={{
@@ -283,7 +283,7 @@ export function WorldMap({ onNavigate, currentSection }: WorldMapProps) {
           )
         })}
 
-        <div className="absolute bottom-8 left-8 bg-secondary/90 border border-accent/30 p-6 rounded-lg backdrop-blur-sm">
+        <div className="hidden md:block absolute bottom-8 left-8 bg-secondary/90 border border-accent/30 p-6 rounded-lg backdrop-blur-sm">
           <h4 className="text-foreground text-sm font-bold mb-4 tracking-wide">LEGEND</h4>
           <div className="flex flex-col gap-3 text-xs">
             <div className="flex items-center gap-3">
@@ -307,7 +307,7 @@ export function WorldMap({ onNavigate, currentSection }: WorldMapProps) {
           </div>
         </div>
 
-        <div className="absolute bottom-8 right-8 bg-secondary/90 border border-accent/30 p-6 rounded-lg text-right backdrop-blur-sm">
+        <div className="hidden md:block absolute bottom-8 right-8 bg-secondary/90 border border-accent/30 p-6 rounded-lg text-right backdrop-blur-sm">
           <p className="text-foreground/60 text-xs tracking-wide">AREAS EXPLORED</p>
           <p className="text-accent text-3xl font-bold mt-1">
             {state.visitedAreas.length}
