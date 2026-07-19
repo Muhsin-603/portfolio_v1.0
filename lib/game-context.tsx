@@ -210,7 +210,7 @@ const initialState: GameState = {
   isStateLoaded: false,
 }
 
-type GameAction =
+export type GameAction =
   | { type: "START_GAME"; playerName: string; timestamp: number }
   | { type: "VISIT_AREA"; area: string; timestamp: number }
   | { type: "UNLOCK_ACHIEVEMENT"; id: string }
@@ -227,7 +227,7 @@ function calculateLevel(experience: number): number {
   return Math.floor(experience / 100) + 1
 }
 
-function gameReducer(state: GameState, action: GameAction): GameState {
+export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case "START_GAME": {
       const newState = {
@@ -470,7 +470,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
   }
 }
 
-function isValidGameState(loadedState: any): loadedState is GameState {
+export function isValidGameState(loadedState: any): loadedState is GameState {
   if (!loadedState || typeof loadedState !== "object") {
     return false
   }

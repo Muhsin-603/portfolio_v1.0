@@ -468,7 +468,7 @@ export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
                 }`}
               >
                 {lore.discovered ? (
-                  <p className="text-foreground/90 text-sm italic leading-relaxed">"{lore.content}"</p>
+                  <p className="text-foreground/90 text-sm italic leading-relaxed">&ldquo;{lore.content}&rdquo;</p>
                 ) : (
                   <p className="text-foreground/40 text-sm">[ Undiscovered Fragment ]</p>
                 )}
@@ -493,7 +493,7 @@ export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
 
             <div className="mt-6 mb-8">
               <p className="text-foreground text-center italic leading-relaxed text-lg">
-                "{localLore.find((fragment) => fragment.id === showLoreModal)?.content}"
+                &ldquo;{localLore.find((fragment) => fragment.id === showLoreModal)?.content}&rdquo;
               </p>
             </div>
 

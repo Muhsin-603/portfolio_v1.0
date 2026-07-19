@@ -100,7 +100,7 @@ export function StatsSection({ isActive }: StatsSectionProps) {
               I started out curious more than confident, the kind of person who pulled things apart just to see how they worked.
               Code, stories, designs—none of them were goals at first, just places to hide and explore.
               I learned by breaking things, overthinking them, fixing them late at night, and then doing it all again the next day a little better. Sometimes I moved fast, sometimes I stalled, but I never stopped building.
-              Somewhere between unfinished projects and small wins, I realized I wasn't chasing perfection—I was shaping myself. Not loud, not flashy, just steady.
+              Somewhere between unfinished projects and small wins, I realized I wasn&apos;t chasing perfection—I was shaping myself. Not loud, not flashy, just steady.
               Still learning. Still becoming.
             </p>
           </div>

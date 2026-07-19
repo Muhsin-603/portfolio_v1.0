@@ -114,7 +114,7 @@ export function SpawnSection({ isActive }: SpawnSectionProps) {
             </div>
             <div className="mt-6 mb-8">
               <p className="text-foreground text-center italic leading-relaxed text-lg">
-                "{state.loreFragments.find((fragment) => fragment.location === "spawn")?.content}"
+                &ldquo;{state.loreFragments.find((fragment) => fragment.location === "spawn")?.content}&rdquo;
               </p>
             </div>
             <div className="text-center text-accent text-sm mb-6">+10 XP</div>
