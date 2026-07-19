@@ -12,39 +12,115 @@
 
 :root {
   /* Improved color palette for better contrast and visibility */
-  --background: #8a3333;
+  --background: #6B5B95;
   --foreground: #efefef;
-  --card: #100d0d;
+  --card: #14101d;
   --card-foreground: #efefef;
-  --popover: #100d0d;
+  --popover: #14101d;
   --popover-foreground: #efefef;
-  --primary: #8a3333;
+  --primary: #6B5B95;
   --primary-foreground: #efefef;
-  --secondary: #100d0d;
+  --secondary: #14101d;
   --secondary-foreground: #efefef;
-  --muted: #1a1515;
+  --muted: #1e1b29;
   --muted-foreground: #c4c4c4;
-  --accent: #fde047;
+  --accent: #FF6F61;
   --accent-foreground: #efefef;
   --destructive: #dc2626;
   --destructive-foreground: #efefef;
-  --border: #fde047;
-  --input: #1a1515;
-  --ring: #fde047;
+  --border: #FF6F61;
+  --input: #1e1b29;
+  --ring: #FF6F61;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0.625rem;
-  --sidebar: #100d0d;
+  --sidebar: #14101d;
   --sidebar-foreground: #efefef;
-  --sidebar-primary: #8a3333;
+  --sidebar-primary: #6B5B95;
   --sidebar-primary-foreground: #efefef;
-  --sidebar-accent: #fde047;
+  --sidebar-accent: #FF6F61;
   --sidebar-accent-foreground: #efefef;
-  --sidebar-border: #fde047;
-  --sidebar-ring: #fde047;
+  --sidebar-border: #FF6F61;
+  --sidebar-ring: #FF6F61;
+
+  /* Additional Palette Variables */
+  --uncommon: #88B04B;
+  --rare: #92A8D1;
+  --epic: #F7CAC9;
+
+  --map-lines: #92A8D1;
+  --glow-shadow: rgba(255, 111, 97, 0.3);
+}
+
+.theme-timeless,
+html.theme-timeless {
+  --background: #2E4052;
+  --foreground: #F0E5D8;
+  --card: #1d2a37;
+  --card-foreground: #F0E5D8;
+  --popover: #1d2a37;
+  --popover-foreground: #F0E5D8;
+  --primary: #2E4052;
+  --primary-foreground: #F0E5D8;
+  --secondary: #1d2a37;
+  --secondary-foreground: #F0E5D8;
+  --muted: #18222d;
+  --muted-foreground: #A5C9CA;
+  --accent: #D9BF77;
+  --accent-foreground: #1d2a37;
+  --border: #D9BF77;
+  --input: #18222d;
+  --ring: #D9BF77;
+  --sidebar: #1d2a37;
+  --sidebar-foreground: #F0E5D8;
+  --sidebar-primary: #2E4052;
+  --sidebar-primary-foreground: #F0E5D8;
+  --sidebar-accent: #D9BF77;
+  --sidebar-accent-foreground: #1d2a37;
+  --sidebar-border: #D9BF77;
+  --sidebar-ring: #D9BF77;
+  --uncommon: #A5C9CA;
+  --rare: #C84B31;
+  --epic: #F0E5D8;
+  --map-lines: #A5C9CA;
+  --glow-shadow: rgba(217, 191, 119, 0.3);
+}
+
+.theme-urban,
+html.theme-urban {
+  --background: #22223B;
+  --foreground: #F2E9E4;
+  --card: #1a1a2e;
+  --card-foreground: #F2E9E4;
+  --popover: #1a1a2e;
+  --popover-foreground: #F2E9E4;
+  --primary: #22223B;
+  --primary-foreground: #F2E9E4;
+  --secondary: #1a1a2e;
+  --secondary-foreground: #F2E9E4;
+  --muted: #141424;
+  --muted-foreground: #9A8C98;
+  --accent: #C9ADA7;
+  --accent-foreground: #1a1a2e;
+  --border: #C9ADA7;
+  --input: #141424;
+  --ring: #C9ADA7;
+  --sidebar: #1a1a2e;
+  --sidebar-foreground: #F2E9E4;
+  --sidebar-primary: #22223B;
+  --sidebar-primary-foreground: #F2E9E4;
+  --sidebar-accent: #C9ADA7;
+  --sidebar-accent-foreground: #1a1a2e;
+  --sidebar-border: #C9ADA7;
+  --sidebar-ring: #C9ADA7;
+  --uncommon: #9A8C98;
+  --rare: #4A4E69;
+  --epic: #C9ADA7;
+  --map-lines: #9A8C98;
+  --glow-shadow: rgba(201, 173, 167, 0.3);
 }
 
 .dark {
@@ -122,6 +198,9 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-uncommon: var(--uncommon);
+  --color-rare: var(--rare);
+  --color-epic: var(--epic);
 }
 
 @layer base {
@@ -149,16 +228,16 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #100d0d;
+    background: #14101d;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #fde047;
+    background: var(--accent);
     border-radius: 4px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #fbbf24;
+    background: #ff857a;
   }
 }
 
@@ -177,11 +256,11 @@
   }
 
   .hover-glow:hover {
-    box-shadow: 0 0 30px rgba(253, 224, 71, 0.3);
+    box-shadow: 0 0 30px rgba(255, 111, 97, 0.3);
   }
 
   .text-gradient {
-    background: linear-gradient(135deg, #efefef 0%, #fde047 100%);
+    background: linear-gradient(135deg, #efefef 0%, var(--accent) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;

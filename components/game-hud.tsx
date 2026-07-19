@@ -95,8 +95,8 @@ export function GameHUD({ isHidden }: GameHUDProps) {
       </div>
 
       {showAchievements && (
-        <div className="fixed top-28 md:top-20 right-4 left-4 sm:left-auto z-50 w-auto sm:w-96 bg-secondary border-2 border-accent rounded-xl shadow-2xl shadow-accent/20 overflow-hidden">
-          <div className="bg-accent/20 px-6 py-4 border-b border-accent flex justify-between items-center">
+        <div className="fixed top-28 md:top-20 right-4 left-4 sm:left-auto z-50 w-auto sm:w-96 max-h-[65vh] md:max-h-[75vh] bg-secondary border-2 border-accent rounded-xl shadow-2xl shadow-accent/20 overflow-hidden flex flex-col">
+          <div className="bg-accent/20 px-6 py-4 border-b border-accent flex justify-between items-center shrink-0">
             <h3 className="text-foreground font-bold text-lg tracking-wide">ACHIEVEMENTS</h3>
             <button
               onClick={() => setShowAchievements(false)}
@@ -105,7 +105,7 @@ export function GameHUD({ isHidden }: GameHUDProps) {
               ×
             </button>
           </div>
-          <div className="max-h-[60vh] overflow-y-auto p-4">
+          <div className="flex-1 overflow-y-auto p-4">
             {state.achievements.map((achievement) => (
               <div
                 key={achievement.id}
@@ -128,7 +128,7 @@ export function GameHUD({ isHidden }: GameHUDProps) {
             ))}
           </div>
 
-          <div className="p-4 border-t border-accent/30">
+          <div className="p-4 border-t border-accent/30 shrink-0">
             {!showResetConfirm ? (
               <button
                 onClick={() => setShowResetConfirm(true)}

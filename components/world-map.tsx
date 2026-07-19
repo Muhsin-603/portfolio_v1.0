@@ -149,8 +149,8 @@ export function WorldMap({ onNavigate, currentSection }: WorldMapProps) {
           className="absolute inset-0 opacity-10"
           style={{
             backgroundImage: `
-              linear-gradient(to right, #5F51C2 1px, transparent 1px),
-              linear-gradient(to bottom, #5F51C2 1px, transparent 1px)
+              linear-gradient(to right, var(--map-lines) 1px, transparent 1px),
+              linear-gradient(to bottom, var(--map-lines) 1px, transparent 1px)
             `,
             backgroundSize: "50px 50px",
           }}
@@ -171,9 +171,9 @@ export function WorldMap({ onNavigate, currentSection }: WorldMapProps) {
         <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ minHeight: "800px" }}>
           <defs>
             <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#5F51C2" stopOpacity="0" />
-              <stop offset="50%" stopColor="#5F51C2" stopOpacity="0.5" />
-              <stop offset="100%" stopColor="#5F51C2" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--map-lines)" stopOpacity="0" />
+              <stop offset="50%" stopColor="var(--map-lines)" stopOpacity="0.5" />
+              <stop offset="100%" stopColor="var(--map-lines)" stopOpacity="0" />
             </linearGradient>
           </defs>
           <line x1="50%" y1="20%" x2="20%" y2="40%" stroke="url(#lineGradient)" strokeWidth="2" />

@@ -27,13 +27,18 @@ export const metadata: Metadata = {
   },
 }
 
+// THEME CONFIGURATION TOGGLE
+// Options: "creative" | "timeless" | "urban"
+const ACTIVE_THEME: "creative" | "timeless" | "urban" = "creative"
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const themeClass = ACTIVE_THEME === "creative" ? "" : `theme-${ACTIVE_THEME}`
   return (
-    <html lang="en">
+    <html lang="en" className={themeClass}>
       <body className="font-display antialiased">
         <SmoothScrollProvider>
           <GameProvider>{children}</GameProvider>
