@@ -6,7 +6,7 @@ import { SmoothScrollProvider } from "@/components/smooth-scroll-provider"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Muhsin P - Portfolio Quest",
+  title: "Muhsin P | Game & Web Developer",
   description: "A game developer's portfolio - an interactive journey through projects, skills, and achievements",
   icons: {
     icon: [
