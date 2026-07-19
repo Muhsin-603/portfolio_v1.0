@@ -3,6 +3,7 @@
 import { useGame } from "@/lib/game-context"
 import { useEffect, useState } from "react"
 import { X } from "lucide-react"
+import Image from "next/image"
 
 interface Project {
   id: string
@@ -18,6 +19,7 @@ interface Project {
   sourceUrl?: string
   role: string
   xpReward: number
+  image: string
 }
 
 const projects: Project[] = [
@@ -35,6 +37,7 @@ const projects: Project[] = [
     sourceUrl: "https://github.com/Muhsin-603/Lullaby-Down-Below",
     role: "Lead Developer",
     xpReward: 25,
+    image: "/images/Lullaby-down-below.webp",
   },
   {
     id: "2",
@@ -50,6 +53,7 @@ const projects: Project[] = [
     sourceUrl: "https://github.com/Muhsin-603/campus-vault",
     role: "Lead Developer",
     xpReward: 15,
+    image: "/images/campus-vault.webp",
   },
   {
     id: "3",
@@ -65,6 +69,7 @@ const projects: Project[] = [
     sourceUrl: "https://github.com/Muhsin-603/video-frame-extractor",
     role: "Solo Developer",
     xpReward: 10,
+    image: "/images/frame-extractor.webp",
   },
   {
     id: "4",
@@ -80,6 +85,7 @@ const projects: Project[] = [
     sourceUrl: "https://github.com/Muhsin-603/FTP",
     role: "Solo Developer",
     xpReward: 10,
+    image: "/images/The-Vault.webp",
   },
   {
     id: "5",
@@ -95,6 +101,7 @@ const projects: Project[] = [
     sourceUrl: "https://github.com/Muhsin-603/image-generation-chrome-extension",
     role: "Solo Developer",
     xpReward: 15,
+    image: "/images/image-generation-automater.webp",
   },
   {
     id: "6",
@@ -110,6 +117,7 @@ const projects: Project[] = [
     sourceUrl: "https://github.com/Muhsin-603/code-sanitiser",
     role: "Solo Developer",
     xpReward: 20,
+    image: "/images/Code-Sanitizer.webp",
   },
   {
     id: "7",
@@ -125,6 +133,7 @@ const projects: Project[] = [
     sourceUrl: "https://github.com/Muhsin-603/pixel",
     role: "Solo Developer",
     xpReward: 5,
+    image: "/images/pixel-forge.webp",
   },
 ]
 
@@ -213,8 +222,17 @@ export function InventorySection({ isActive }: InventorySectionProps) {
               </span>
             </div>
 
-            <div className="w-full aspect-video bg-secondary/50 border border-accent/20 mb-3 flex items-center justify-center overflow-hidden">
-              <span className="text-foreground/20 text-xs">[ Thumbnail ]</span>
+            <div className="w-full aspect-video bg-secondary/50 border border-accent/20 mb-3 relative overflow-hidden flex items-center justify-center">
+              {project.image ? (
+                <Image
+                  src={project.image}
+                  alt={project.title}
+                  fill
+                  className="object-cover group-hover:scale-110 transition-transform duration-300"
+                />
+              ) : (
+                <span className="text-foreground/20 text-xs">[ Thumbnail ]</span>
+              )}
             </div>
 
             <p className="text-xs text-accent mb-1">{project.category}</p>
@@ -268,8 +286,17 @@ export function InventorySection({ isActive }: InventorySectionProps) {
               </div>
             </div>
 
-            <div className="w-full aspect-video bg-secondary border border-accent/30 mb-6 flex items-center justify-center">
-              <span className="text-foreground/30">[ Project Screenshot / Demo ]</span>
+            <div className="w-full aspect-video bg-secondary border border-accent/30 mb-6 relative overflow-hidden flex items-center justify-center">
+              {selectedProject.image ? (
+                <Image
+                  src={selectedProject.image}
+                  alt={selectedProject.title}
+                  fill
+                  className="object-cover"
+                />
+              ) : (
+                <span className="text-foreground/30">[ Project Screenshot / Demo ]</span>
+              )}
             </div>
 
             <h3 className="text-2xl text-foreground mb-1">{selectedProject.title}</h3>
