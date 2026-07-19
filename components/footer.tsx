@@ -46,17 +46,17 @@ export function Footer() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-3">
                   <input
                     type="email"
                     value={emailAddress}
                     onChange={(event) => setEmailAddress(event.target.value)}
                     placeholder="Enter your email address"
-                    className="flex-1 bg-background/50 border border-foreground/20 rounded px-4 py-2 text-foreground text-sm focus:outline-none focus:border-accent transition-colors"
+                    className="flex-1 bg-background/50 border border-foreground/20 rounded px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-accent transition-colors"
                   />
                   <button
                     type="submit"
-                    className="bg-accent border border-foreground/20 text-secondary font-bold px-5 py-2 rounded flex items-center justify-center gap-2 hover:scale-105 hover-glow transition-all duration-300"
+                    className="bg-accent border border-foreground/20 text-secondary font-bold px-5 py-2.5 rounded flex items-center justify-center gap-2 hover:scale-105 hover-glow transition-all duration-300 whitespace-nowrap"
                   >
                     <Send className="w-4 h-4" />
                     <span>Send Contract</span>
