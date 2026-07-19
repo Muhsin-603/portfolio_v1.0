@@ -14,6 +14,7 @@ import { PuzzleRoom } from "@/components/puzzle-room"
 import { WorldMap } from "@/components/world-map"
 import { useGame } from "@/lib/game-context"
 import { useLenis } from "lenis/react"
+import { Footer } from "@/components/footer"
 
 function GameContent() {
   const { state, incrementClick } = useGame()
@@ -178,7 +179,7 @@ function GameContent() {
             </div>
           )}
 
-          <div className="pt-28 md:pt-36 pb-20 md:pb-8">
+          <div className="pt-28 md:pt-36 pb-0">
             <section id="spawn" className="scroll-mt-24 md:scroll-mt-32">
               {spawnSection}
             </section>
@@ -198,6 +199,7 @@ function GameContent() {
               {puzzleSection}
             </section>
           </div>
+          <Footer />
         </>
       )}
     </main>
