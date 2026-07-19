@@ -36,11 +36,11 @@ export function GameStart() {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] bg-secondary flex items-center justify-center overflow-hidden">
+    <div className="fixed inset-0 z-[100] bg-secondary overflow-y-auto flex items-center justify-center p-4">
       {particles.map((particle) => (
         <div
           key={particle.id}
-          className="absolute rounded-full bg-accent/20 animate-pulse"
+          className="absolute rounded-full bg-accent/20 animate-pulse pointer-events-none"
           style={{
             left: `${particle.x}%`,
             top: `${particle.y}%`,
@@ -53,32 +53,34 @@ export function GameStart() {
       ))}
 
       <div
-        className={`text-center transition-all duration-1000 ${
+        className={`w-full max-w-lg text-center transition-all duration-1000 my-auto ${
           isStarting ? "opacity-0 scale-110" : "opacity-100 scale-100"
         }`}
       >
-        <div className="mb-12">
-          <h1 className="text-7xl md:text-9xl text-foreground mb-4 tracking-wider font-heading">Muhsin P</h1>
-          <p className="text-accent text-2xl tracking-[0.5em] font-light">PORTFOLIO QUEST</p>
+        <div className="mb-6 sm:mb-12">
+          <h1 className="text-5xl sm:text-7xl md:text-9xl text-foreground mb-3 sm:mb-4 tracking-wider font-heading">
+            Muhsin P
+          </h1>
+          <p className="text-accent text-lg sm:text-2xl tracking-[0.5em] font-light">PORTFOLIO QUEST</p>
         </div>
 
-        <div className="relative max-w-lg mx-auto mb-8">
+        <div className="relative mb-6 sm:mb-8">
           <div className="absolute -inset-1 bg-accent/30 blur-xl" />
-          <div className="relative bg-secondary border-2 border-accent p-10 rounded-lg">
-            <p className="text-foreground/90 mb-8 text-base leading-relaxed">
+          <div className="relative bg-secondary border-2 border-accent p-6 sm:p-10 rounded-lg">
+            <p className="text-foreground/90 mb-6 sm:mb-8 text-sm sm:text-base leading-relaxed">
               Welcome, traveler. You are about to embark on a journey through the realms of a game developer. Discover
               projects, uncover lore, solve puzzles, and earn achievements.
             </p>
 
-            <div className="mb-8">
-              <label className="block text-foreground/70 text-sm mb-3 text-left tracking-wide">ENTER YOUR NAME</label>
+            <div className="mb-6 sm:mb-8">
+              <label className="block text-foreground/70 text-xs sm:text-sm mb-2 sm:mb-3 text-left tracking-wide">ENTER YOUR NAME</label>
               <input
                 type="text"
                 value={playerName}
                 onChange={(event) => setPlayerName(event.target.value)}
                 onKeyDown={(event) => event.key === "Enter" && handleStart()}
                 placeholder="Adventurer"
-                className="w-full bg-secondary border-2 border-accent/50 focus:border-accent px-5 py-4 text-foreground text-lg placeholder:text-foreground/30 outline-none transition-all duration-300 rounded-lg"
+                className="w-full bg-secondary border-2 border-accent/50 focus:border-accent px-4 py-3 sm:px-5 sm:py-4 text-foreground text-base sm:text-lg placeholder:text-foreground/30 outline-none transition-all duration-300 rounded-lg"
                 maxLength={20}
               />
             </div>
@@ -86,14 +88,14 @@ export function GameStart() {
             <button
               onClick={handleStart}
               disabled={!playerName.trim()}
-              className="w-full py-4 bg-accent text-secondary text-lg font-bold tracking-wider hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] rounded-lg"
+              className="w-full py-3 sm:py-4 bg-accent text-secondary text-base sm:text-lg font-bold tracking-wider hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] rounded-lg"
             >
               BEGIN JOURNEY
             </button>
           </div>
         </div>
 
-        <p className="text-foreground/40 text-sm animate-pulse">Tip: Explore every corner to find hidden secrets!</p>
+        <p className="text-foreground/40 text-xs sm:text-sm animate-pulse">Tip: Explore every corner to find hidden secrets!</p>
       </div>
     </div>
   )
