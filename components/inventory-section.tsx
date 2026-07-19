@@ -2,6 +2,7 @@
 
 import { useGame } from "@/lib/game-context"
 import { useEffect, useState } from "react"
+import { X } from "lucide-react"
 
 interface Project {
   id: string
@@ -253,9 +254,9 @@ export function InventorySection({ isActive }: InventorySectionProps) {
           >
             <button
               onClick={() => setSelectedProject(null)}
-              className="absolute -top-3 -right-3 z-50 w-8 h-8 rounded-full border-2 border-accent bg-secondary flex items-center justify-center hover:bg-accent/20 transition-all duration-300 shadow-md shadow-accent/30 text-accent font-bold text-lg"
+              className="absolute -top-3 -right-3 z-50 w-8 h-8 rounded-full border-2 border-accent bg-secondary flex items-center justify-center hover:bg-accent hover:text-secondary hover:scale-110 transition-all duration-300 shadow-md shadow-accent/30 text-accent font-bold"
             >
-              ×
+              <X className="w-4 h-4" />
             </button>
 
             <div className="flex justify-between items-center mb-4">
