@@ -58,7 +58,7 @@ export function GameStart() {
         }`}
       >
         <div className="mb-6 sm:mb-12">
-          <h1 className="text-5xl sm:text-7xl md:text-9xl text-foreground mb-3 sm:mb-4 tracking-wider font-heading">
+          <h1 className="text-4xl sm:text-7xl md:text-9xl text-foreground mb-3 sm:mb-4 font-heading whitespace-nowrap">
             Muhsin P
           </h1>
           <p className="text-accent text-lg sm:text-2xl tracking-[0.5em] font-light">PORTFOLIO QUEST</p>
