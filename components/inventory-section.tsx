@@ -8,79 +8,128 @@ interface Project {
   title: string
   category: string
   description: string
+  backstory: string
   tags: string[]
   status: "completed" | "in-progress" | "planned"
-  rarity: "common" | "rare" | "epic" | "legendary"
+  rarity: "common" | "uncommon" | "rare" | "epic" | "legendary"
   year: string
   projectUrl?: string
   sourceUrl?: string
+  role: string
+  xpReward: number
 }
 
 const projects: Project[] = [
   {
     id: "1",
-    title: "Travel Tribe",
-    category: "App",
-    description: "Simple app to help lonely travelers, and give them a space and connect them with other people",
-    tags: ["AppDev", "Json", "JavaScript", "React"],
+    title: "Lullaby Down Below",
+    category: "Game",
+    description: "Lullaby Down Below is a handcrafted 2D adventure game built entirely in Java using a custom game engine. It blends atmospheric exploration, survival mechanics, and immersive gameplay while showcasing the foundations of engine development from the ground up.",
+    backstory: "Lullaby Down Below - A handcrafted 2D adventure game built on a custom Java engine, featuring atmospheric exploration and survival-driven gameplay.",
+    tags: ["Java", "Swing", "Custom Engine", "Game Dev"],
     status: "in-progress",
-    rarity: "rare",
-    year: "2024",
-    projectUrl: "https://github.com/Muhsin-603/travel-tribe",
-    sourceUrl: "https://github.com/Muhsin-603/travel-tribe",
+    rarity: "legendary",
+    year: "2025",
+    projectUrl: "https://github.com/Muhsin-603/Lullaby-Down-Below",
+    sourceUrl: "https://github.com/Muhsin-603/Lullaby-Down-Below",
+    role: "Lead Developer",
+    xpReward: 25,
   },
   {
     id: "2",
-    title: "Gyro Aid [Kit]",
-    category: "Product",
-    description: "An accessibility product that helps divergent people to eat food, more confidently and easily",
-    tags: ["TeamManagement", "SocialSkill", "CommunityHelp"],
-    status: "completed",
-    rarity: "epic",
-    year: "2025",
-    projectUrl: "https://github.com/Muhsin-603/gyro-aid",
-    sourceUrl: "https://github.com/Muhsin-603/gyro-aid",
-  },
-  {
-    id: "3",
-    title: "Techy Pookalam",
-    category: "Decoration",
-    description: "A custom Python tool designed to automate complex folder structures and generate clean digital assets.",
-    tags: ["Python", "Automation"],
-    status: "completed",
-    rarity: "common",
-    year: "2025",
-    projectUrl: "https://github.com/Muhsin-603/techy-pookalam",
-    sourceUrl: "https://github.com/Muhsin-603/techy-pookalam",
-  },
-  {
-    id: "4",
-    title: "Lullaby Down Below",
-    category: "Game",
-    description: "A 2D top-down horror game which stars with a child in an underground world",
-    tags: ["Horror", "2D", "PureCode", "Java"],
-    status: "in-progress",
-    rarity: "epic",
-    year: "2025",
-    projectUrl: "https://github.com/Muhsin-603/lullaby-down-below",
-    sourceUrl: "https://github.com/Muhsin-603/lullaby-down-below",
-  },
-  {
-    id: "5",
-    title: "Code Sanitizer",
-    category: "Extension",
-    description: "Which Cleans out comments and formats the document",
-    tags: ["Extension", "VSCode", "Productivity"],
+    title: "Campus Vault",
+    category: "AI Platform",
+    description: "Campus Vault reimagines academic certificate verification by using AI to analyze documents, predict activity points, and identify potential fraud, helping institutions reduce manual effort while ensuring transparency and academic integrity.",
+    backstory: "Campus Vault - An AI-powered academic credential verification platform that automates certificate analysis, activity point evaluation, and fraud detection for KTU.",
+    tags: ["React", "Vite", "Express.js", "MongoDB", "AI", "Gemini"],
     status: "in-progress",
     rarity: "rare",
     year: "2025",
-    projectUrl: "https://github.com/Muhsin-603/code-sanitizer",
-    sourceUrl: "https://github.com/Muhsin-603/code-sanitizer",
+    projectUrl: "https://github.com/Muhsin-603/campus-vault",
+    sourceUrl: "https://github.com/Muhsin-603/campus-vault",
+    role: "Lead Developer",
+    xpReward: 15,
+  },
+  {
+    id: "3",
+    title: "Video Frame Extractor",
+    category: "Tool",
+    description: "A command-line Python application that extracts optimized WebP image frames from videos at configurable intervals, enabling efficient asset generation for multimedia and development workflows.",
+    backstory: "Video Frame Extractor - A Python utility that converts videos into optimized WebP image sequences at configurable extraction intervals.",
+    tags: ["Python", "FFmpeg", "WebP", "CLI"],
+    status: "completed",
+    rarity: "uncommon",
+    year: "2024",
+    projectUrl: "https://github.com/Muhsin-603/video-frame-extractor",
+    sourceUrl: "https://github.com/Muhsin-603/video-frame-extractor",
+    role: "Solo Developer",
+    xpReward: 10,
+  },
+  {
+    id: "4",
+    title: "The Vault",
+    category: "File Share",
+    description: "Developed a lightweight file sharing system using Flask that transforms any local directory into a secure web-based file manager. The application features password-hashed authentication, recursive folder uploads, file management, and cross-platform browser access while maintaining complete offline privacy.",
+    backstory: "The Vault - A self-hosted local file exchange system that enables secure, cloud-free file sharing across trusted devices on a local network.",
+    tags: ["Python", "Flask", "Web Share", "Security"],
+    status: "completed",
+    rarity: "uncommon",
+    year: "2024",
+    projectUrl: "https://github.com/Muhsin-603/FTP",
+    sourceUrl: "https://github.com/Muhsin-603/FTP",
+    role: "Solo Developer",
+    xpReward: 10,
+  },
+  {
+    id: "5",
+    title: "Image Generation Automator",
+    category: "Extension",
+    description: "Developed a Manifest V3 Chrome extension that automates AI image generation workflows through browser scripting, content injection, and background task orchestration. The extension supports prompt extraction from multiple document formats, batch processing, state persistence, and automated image scraping and bulk downloads.",
+    backstory: "Image Generation Automator - A Chrome extension that automates batch AI image generation by processing prompt files and bulk-downloading generated images.",
+    tags: ["JavaScript", "Chrome API", "AI Automation", "Manifest V3"],
+    status: "in-progress",
+    rarity: "rare",
+    year: "2025",
+    projectUrl: "https://github.com/Muhsin-603/image-generation-chrome-extension",
+    sourceUrl: "https://github.com/Muhsin-603/image-generation-chrome-extension",
+    role: "Solo Developer",
+    xpReward: 15,
+  },
+  {
+    id: "6",
+    title: "Code Sanitiser",
+    category: "Extension",
+    description: "A VS Code extension that automates code cleanup by removing comments, optimizing whitespace, and formatting source files while intelligently preserving URLs and string content.",
+    backstory: "Code Sanitiser - A VS Code extension that intelligently cleans source code by removing comments, optimizing whitespace, and formatting files with a single command.",
+    tags: ["TypeScript", "VS Code API", "Developer Tool"],
+    status: "completed",
+    rarity: "epic",
+    year: "2025",
+    projectUrl: "https://github.com/Muhsin-603/code-sanitiser",
+    sourceUrl: "https://github.com/Muhsin-603/code-sanitiser",
+    role: "Solo Developer",
+    xpReward: 20,
+  },
+  {
+    id: "7",
+    title: "Pixel Forge",
+    category: "Platform",
+    description: "A full-stack image processing platform built with React, Express, TypeScript, and Pixi.js that converts uploaded images into interactive pixel-art previews with real-time rendering.",
+    backstory: "Pixel Forge - A full-stack image processing application that transforms uploaded images into interactive pixel-art previews using React, Pixi.js, and TypeScript.",
+    tags: ["React", "Pixi.js", "Express", "TypeScript"],
+    status: "completed",
+    rarity: "common",
+    year: "2025",
+    projectUrl: "https://github.com/Muhsin-603/pixel",
+    sourceUrl: "https://github.com/Muhsin-603/pixel",
+    role: "Solo Developer",
+    xpReward: 5,
   },
 ]
 
 const rarityColors = {
   common: "border-foreground/30 text-foreground/60",
+  uncommon: "border-green-400 text-green-400",
   rare: "border-blue-400 text-blue-400",
   epic: "border-purple-400 text-purple-400",
   legendary: "border-yellow-400 text-yellow-400",
@@ -88,6 +137,7 @@ const rarityColors = {
 
 const rarityBackgrounds = {
   common: "bg-foreground/5",
+  uncommon: "bg-green-400/10",
   rare: "bg-blue-400/10",
   epic: "bg-purple-400/10",
   legendary: "bg-yellow-400/10",
@@ -98,7 +148,7 @@ interface InventorySectionProps {
 }
 
 export function InventorySection({ isActive }: InventorySectionProps) {
-  const { state, visitArea, unlockAchievement, discoverLore } = useGame()
+  const { state, visitArea, unlockAchievement, discoverLore, interactWithProject } = useGame()
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [filter, setFilter] = useState<"all" | "completed" | "in-progress">("all")
 
@@ -111,6 +161,7 @@ export function InventorySection({ isActive }: InventorySectionProps) {
   const handleProjectClick = (project: Project) => {
     setSelectedProject(project)
     unlockAchievement("project_viewer")
+    interactWithProject(project.id, project.xpReward)
 
     const projectLore = state.loreFragments.find((fragment) => fragment.location === "projects" && !fragment.discovered)
     if (projectLore) {
@@ -156,8 +207,8 @@ export function InventorySection({ isActive }: InventorySectionProps) {
               hover:scale-105 transition-all duration-300 relative group`}
           >
             <div className="absolute top-2 right-2">
-              <span className={`text-xs ${rarityColors[project.rarity]}`}>
-                {project.rarity.charAt(0).toUpperCase()}
+              <span className={`text-xs font-bold tracking-widest ${rarityColors[project.rarity]}`}>
+                {project.rarity.toUpperCase()}
               </span>
             </div>
 
@@ -207,19 +258,31 @@ export function InventorySection({ isActive }: InventorySectionProps) {
               ×
             </button>
 
-            <div className={`text-xs ${rarityColors[selectedProject.rarity]} tracking-wider mb-4`}>
-              {selectedProject.rarity.toUpperCase()} ITEM
+            <div className="flex justify-between items-center mb-4">
+              <div className={`text-xs font-bold ${rarityColors[selectedProject.rarity]} tracking-wider`}>
+                {selectedProject.rarity.toUpperCase()} ITEM
+              </div>
+              <div className={`text-xs font-mono font-bold px-2 py-0.5 border ${state.projectsInteracted.includes(selectedProject.id) ? "border-green-500/30 text-green-400 bg-green-500/5" : "border-accent/30 text-accent bg-accent/5"}`}>
+                {state.projectsInteracted.includes(selectedProject.id) ? "✓ XP CLAIMED" : `+${selectedProject.xpReward} XP`}
+              </div>
             </div>
 
             <div className="w-full aspect-video bg-secondary border border-accent/30 mb-6 flex items-center justify-center">
               <span className="text-foreground/30">[ Project Screenshot / Demo ]</span>
             </div>
 
-            <h3 className="text-2xl text-foreground mb-2">{selectedProject.title}</h3>
+            <h3 className="text-2xl text-foreground mb-1">{selectedProject.title}</h3>
             <p className="text-accent text-sm mb-4">
-              {selectedProject.category} • {selectedProject.year}
+              {selectedProject.category} • {selectedProject.role} • {selectedProject.year}
             </p>
-            <p className="text-foreground/70 text-sm leading-relaxed mb-6">{selectedProject.description}</p>
+            <p className="text-foreground/80 text-sm leading-relaxed mb-4">{selectedProject.description}</p>
+
+            <div className="mb-6 pt-4 border-t border-accent/10">
+              <h4 className="text-accent text-xs font-bold tracking-wider mb-2">BACKSTORY & KEY FEATURES</h4>
+              <p className="text-foreground/60 text-xs leading-relaxed italic">
+                {selectedProject.backstory}
+              </p>
+            </div>
 
             <div className="flex flex-wrap gap-2 mb-6">
               {selectedProject.tags.map((tag) => (

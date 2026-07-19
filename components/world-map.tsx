@@ -66,6 +66,16 @@ const locations: MapLocation[] = [
     size: "medium",
     type: "puzzle",
   },
+  {
+    id: "factions",
+    name: "Faction Hall",
+    navigationName: "Factions",
+    description: "Alignments and community standings",
+    x: 50,
+    y: 85,
+    size: "medium",
+    type: "main",
+  },
 ]
 
 const floatingLorePositions = [
@@ -153,6 +163,8 @@ export function WorldMap({ onNavigate, currentSection }: WorldMapProps) {
           <line x1="20%" y1="40%" x2="30%" y2="70%" stroke="url(#lineGradient)" strokeWidth="2" />
           <line x1="80%" y1="40%" x2="70%" y2="70%" stroke="url(#lineGradient)" strokeWidth="2" />
           <line x1="30%" y1="70%" x2="70%" y2="70%" stroke="url(#lineGradient)" strokeWidth="2" strokeDasharray="5,5" />
+          <line x1="30%" y1="70%" x2="50%" y2="85%" stroke="url(#lineGradient)" strokeWidth="2" />
+          <line x1="70%" y1="70%" x2="50%" y2="85%" stroke="url(#lineGradient)" strokeWidth="2" />
         </svg>
 
         {secretLocations.map((secret) => {
@@ -306,10 +318,6 @@ export function WorldMap({ onNavigate, currentSection }: WorldMapProps) {
             {state.loreFragments.filter((fragment) => fragment.discovered).length}
             <span className="text-foreground/40">/{state.loreFragments.length}</span>
           </p>
-        </div>
-
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-foreground/40 text-xs animate-bounce">
-          ↓ Scroll to explore more ↓
         </div>
       </div>
     </div>

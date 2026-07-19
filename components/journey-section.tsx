@@ -13,18 +13,67 @@ interface Milestone {
 
 const milestones: Milestone[] = [
   {
+    id: "m_edu_cev",
+    year: "2024 - 2028",
+    title: "B.Tech in Computer Science",
+    description: "Started B.Tech in Computer Science Engineering at College of Engineering Vadakara.",
+    type: "education",
+  },
+  {
+    id: "m_iedc_designer",
+    year: "2024 - 2026",
+    title: "Designer - IEDC CEV",
+    description: "Designed marketing poster designs and creative UI/UX interfaces for campus startups.",
+    type: "work",
+  },
+  {
     id: "m1",
     year: "2025",
     title: "Stride Makethon",
-    description: "It started as a simple product dev journey",
+    description: "It started as a simple product dev journey.",
     type: "education",
+  },
+  {
+    id: "m_hctmm_intern",
+    year: "2025",
+    title: "UX Designer Intern - HCTMM Medtech",
+    description: "Designed accessible, user-centered wireframes and prototypes for medical solutions.",
+    type: "work",
+  },
+  {
+    id: "m_ieee_vice",
+    year: "2025 - 2026",
+    title: "IEEE Computer Society Vice Chair",
+    description: "Organized technical hackathons, workshops, and peer-to-peer knowledge-sharing sessions.",
+    type: "work",
   },
   {
     id: "m2",
     year: "2025",
     title: "Lullaby Down Below",
-    description: "Simple Game Development and my first almost completed game dev journey",
+    description: "A 2D adventure game built on a custom Java engine - my first major game development milestone.",
     type: "achievement",
+  },
+  {
+    id: "m_communities",
+    year: "2025 - Present",
+    title: "Tech Community Guilds",
+    description: "Joined TinkerHub CEV, FOSS Club, GDG Kozhikode, and Friends of Figma design community.",
+    type: "personal",
+  },
+  {
+    id: "m_infineo",
+    year: "2026 - Present",
+    title: "Game Designer - Infineo",
+    description: "Designing browser-based game prototypes blending storytelling, logic, and AI workflows.",
+    type: "work",
+  },
+  {
+    id: "m_tinkerhub_lead",
+    year: "2026 - Present",
+    title: "Campus Lead - TinkerHub CEV",
+    description: "Appointed as the TinkerHub Campus Lead; coordinating developer activities and mentoring students.",
+    type: "work",
   },
 ]
 

@@ -48,6 +48,7 @@ const createTestState = (): GameState => ({
   clickCount: 0,
   timeSpent: 0,
   secretsFound: [],
+  projectsInteracted: [],
 });
 
 describe("Game Reducer & State Persistence Validation", () => {
@@ -90,5 +91,20 @@ describe("Game Reducer & State Persistence Validation", () => {
 
     const invalidState2 = { ...validState, achievements: "not-an-array" };
     assert.strictEqual(isValidGameState(invalidState2), false);
+  });
+
+  test("INTERACT_WITH_PROJECT action awards XP once per project", () => {
+    const initialState = createTestState();
+    const action1 = { type: "INTERACT_WITH_PROJECT" as const, projectId: "project-a", xpReward: 15 };
+    const state1 = gameReducer(initialState, action1);
+
+    assert.deepStrictEqual(state1.projectsInteracted, ["project-a"]);
+    assert.strictEqual(state1.experience, 15);
+
+    const action2 = { type: "INTERACT_WITH_PROJECT" as const, projectId: "project-a", xpReward: 15 };
+    const state2 = gameReducer(state1, action2);
+
+    assert.deepStrictEqual(state2.projectsInteracted, ["project-a"]);
+    assert.strictEqual(state2.experience, 15);
   });
 });

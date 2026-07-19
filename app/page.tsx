@@ -9,6 +9,7 @@ import { SpawnSection } from "@/components/spawn-section"
 import { StatsSection } from "@/components/stats-section"
 import { InventorySection } from "@/components/inventory-section"
 import { JourneySection } from "@/components/journey-section"
+import { FactionsSection } from "@/components/factions-section"
 import { PuzzleRoom } from "@/components/puzzle-room"
 import { WorldMap } from "@/components/world-map"
 import { useGame } from "@/lib/game-context"
@@ -48,6 +49,20 @@ function GameContent() {
   }, [showMap])
 
   useEffect(() => {
+    if (!lenis) return
+
+    if (showMap) {
+      lenis.stop()
+    } else {
+      lenis.start()
+    }
+
+    return () => {
+      lenis.start()
+    }
+  }, [showMap, lenis])
+
+  useEffect(() => {
     if (!state.gameStarted) {
       return
     }
@@ -78,7 +93,7 @@ function GameContent() {
       return
     }
 
-    const sections = ["spawn", "stats", "inventory", "journey", "puzzle"]
+    const sections = ["spawn", "stats", "inventory", "journey", "factions", "puzzle"]
     const observerOptions = {
       root: null,
       rootMargin: "-40% 0px -40% 0px",
@@ -118,6 +133,7 @@ function GameContent() {
     setShowMap(false)
 
     if (lenis) {
+      lenis.start()
       lenis.scrollTo(`#${section}`, { offset: -80 })
     } else {
       const element = document.getElementById(section)
@@ -131,6 +147,7 @@ function GameContent() {
   const statsSection = useMemo(() => <StatsSection isActive={currentSection === "stats"} />, [currentSection === "stats"])
   const inventorySection = useMemo(() => <InventorySection isActive={currentSection === "inventory"} />, [currentSection === "inventory"])
   const journeySection = useMemo(() => <JourneySection isActive={currentSection === "journey"} />, [currentSection === "journey"])
+  const factionsSection = useMemo(() => <FactionsSection isActive={currentSection === "factions"} />, [currentSection === "factions"])
   const puzzleSection = useMemo(() => <PuzzleRoom isActive={currentSection === "puzzle"} />, [currentSection === "puzzle"])
 
   return (
@@ -156,7 +173,7 @@ function GameContent() {
           </button>
 
           {showMap && (
-            <div className="fixed inset-0 z-30 pt-28 md:pt-36 pb-20 md:pb-8 bg-secondary overflow-y-auto">
+            <div data-lenis-prevent className="fixed inset-0 z-30 pt-28 md:pt-36 pb-20 md:pb-8 bg-secondary overflow-y-auto">
               <WorldMap currentSection={currentSection} onNavigate={handleNavigate} />
             </div>
           )}
@@ -173,6 +190,9 @@ function GameContent() {
             </section>
             <section id="journey" className="scroll-mt-24 md:scroll-mt-32">
               {journeySection}
+            </section>
+            <section id="factions" className="scroll-mt-24 md:scroll-mt-32">
+              {factionsSection}
             </section>
             <section id="puzzle" className="scroll-mt-24 md:scroll-mt-32">
               {puzzleSection}

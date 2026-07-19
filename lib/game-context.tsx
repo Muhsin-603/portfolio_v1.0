@@ -32,6 +32,7 @@ export interface GameState {
   clickCount: number
   timeSpent: number
   secretsFound: string[]
+  projectsInteracted: string[]
   isStateLoaded?: boolean
 }
 
@@ -207,6 +208,7 @@ const initialState: GameState = {
   clickCount: 0,
   timeSpent: 0,
   secretsFound: [],
+  projectsInteracted: [],
   isStateLoaded: false,
 }
 
@@ -222,6 +224,7 @@ export type GameAction =
   | { type: "RESET_GAME" }
   | { type: "INCREMENT_CLICK" }
   | { type: "FIND_SECRET"; secretId: string }
+  | { type: "INTERACT_WITH_PROJECT"; projectId: string; xpReward: number }
 
 function calculateLevel(experience: number): number {
   return Math.floor(experience / 100) + 1
@@ -456,8 +459,24 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         level: calculateLevel(state.experience + action.amount),
       }
 
+    case "INTERACT_WITH_PROJECT": {
+      if (state.projectsInteracted.includes(action.projectId)) return state
+
+      const projectsInteracted = [...state.projectsInteracted, action.projectId]
+      return {
+        ...state,
+        projectsInteracted,
+        experience: state.experience + action.xpReward,
+        level: calculateLevel(state.experience + action.xpReward),
+      }
+    }
+
     case "LOAD_STATE":
-      return { ...action.state, isStateLoaded: true }
+      return {
+        ...action.state,
+        projectsInteracted: action.state.projectsInteracted || [],
+        isStateLoaded: true
+      }
 
     case "SET_STATE_LOADED":
       return { ...state, isStateLoaded: true }
@@ -530,7 +549,11 @@ export function isValidGameState(loadedState: any): loadedState is GameState {
     (item: any) => typeof item === "string"
   )
 
-  return achievementsOk && loreFragmentsOk && visitedAreasOk && puzzlesSolvedOk && secretsFoundOk
+  const projectsInteractedOk = !loadedState.projectsInteracted || (Array.isArray(loadedState.projectsInteracted) && loadedState.projectsInteracted.every(
+    (item: any) => typeof item === "string"
+  ))
+
+  return achievementsOk && loreFragmentsOk && visitedAreasOk && puzzlesSolvedOk && secretsFoundOk && projectsInteractedOk
 }
 
 interface GameContextType {
@@ -544,6 +567,7 @@ interface GameContextType {
   resetGame: () => void
   incrementClick: () => void
   findSecret: (secretId: string) => void
+  interactWithProject: (projectId: string, xpReward: number) => void
 }
 
 const GameContext = createContext<GameContextType | null>(null)
@@ -615,6 +639,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const addExperience = useCallback((amount: number) => dispatch({ type: "ADD_EXPERIENCE", amount }), [])
   const incrementClick = useCallback(() => dispatch({ type: "INCREMENT_CLICK" }), [])
   const findSecret = useCallback((secretId: string) => dispatch({ type: "FIND_SECRET", secretId }), [])
+  const interactWithProject = useCallback((projectId: string, xpReward: number) => dispatch({ type: "INTERACT_WITH_PROJECT", projectId, xpReward }), [])
   const resetGame = useCallback(() => {
     localStorage.removeItem("portfolio-game-state")
     dispatch({ type: "RESET_GAME" })
@@ -630,6 +655,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     addExperience,
     incrementClick,
     findSecret,
+    interactWithProject,
     resetGame,
   }), [
     state,
@@ -641,6 +667,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     addExperience,
     incrementClick,
     findSecret,
+    interactWithProject,
     resetGame,
   ])
 

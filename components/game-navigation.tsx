@@ -13,6 +13,7 @@ const navigationItems = [
   { id: "stats", label: "stats", shortLabel: "ABOUT" },
   { id: "inventory", label: "inventory", shortLabel: "PROJECTS" },
   { id: "journey", label: "map", shortLabel: "JOURNEY" },
+  { id: "factions", label: "factions", shortLabel: "GUILDS" },
   { id: "puzzle", label: "secrets", shortLabel: "PUZZLE" },
 ]
 
