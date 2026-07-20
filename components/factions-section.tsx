@@ -9,7 +9,6 @@ interface Faction {
   alliance: string
   rank: string
   description: string
-  icon: string
   color: string
   members: string
   standing: number
@@ -22,7 +21,6 @@ const factions: Faction[] = [
     alliance: "Technology & Leadership",
     rank: "Computer Society Vice Chair",
     description: "Led technical initiatives, planned workshops, coordinated hackathons, and supported members in developing technical and professional skills.",
-    icon: "⚡",
     color: "border-blue-400 text-blue-400 bg-blue-500/5",
     members: "120+ Members",
     standing: 95,
@@ -33,7 +31,6 @@ const factions: Faction[] = [
     alliance: "Design & Startups",
     rank: "Lead Poster & UI/UX Designer",
     description: "Designed posters, marketing materials, and UI/UX flows for campus entrepreneurship and innovation projects.",
-    icon: "🎨",
     color: "border-green-400 text-green-400 bg-green-500/5",
     members: "80+ Members",
     standing: 90,
@@ -44,7 +41,6 @@ const factions: Faction[] = [
     alliance: "Peer-to-Peer Learning",
     rank: "TinkerHub Campus Lead",
     description: "Managing and conducting campus developer activities aligning with TinkerHub's vision, guiding and mentoring peers and students.",
-    icon: "🛠️",
     color: "border-yellow-400 text-yellow-400 bg-yellow-500/5",
     members: "250+ Members",
     standing: 95,
@@ -55,7 +51,6 @@ const factions: Faction[] = [
     alliance: "Open Source & Free Software",
     rank: "Open Source Contributor",
     description: "Contributed to open collaboration, promoted free software alternatives, and participated in community code contributions.",
-    icon: "🐧",
     color: "border-purple-400 text-purple-400 bg-purple-500/5",
     members: "60+ Members",
     standing: 85,
@@ -66,7 +61,6 @@ const factions: Faction[] = [
     alliance: "Global Tech Ecosystem",
     rank: "Active Community Member",
     description: "Participated in developer conferences, Google technology workshops, and local ecosystem network meetups.",
-    icon: "☁️",
     color: "border-red-400 text-red-400 bg-red-500/5",
     members: "1000+ Faction Members",
     standing: 75,
@@ -77,7 +71,6 @@ const factions: Faction[] = [
     alliance: "Design & Design Systems",
     rank: "Design Syndicate Member",
     description: "Collaborated on design files, learned Figma prototyping best practices, and engaged in UI/UX designer meetups.",
-    icon: "❖",
     color: "border-pink-400 text-pink-400 bg-pink-500/5",
     members: "300+ Designers",
     standing: 75,
@@ -127,7 +120,6 @@ export function FactionsSection({ isActive }: FactionsSectionProps) {
                 </span>
                 <h3 className="text-foreground text-lg font-bold">{faction.name}</h3>
               </div>
-              <div className="text-3xl">{faction.icon}</div>
             </div>
 
             <div className="mb-4">

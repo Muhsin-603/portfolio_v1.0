@@ -12,13 +12,7 @@ interface Milestone {
 }
 
 const milestones: Milestone[] = [
-  {
-    id: "m_edu_cev",
-    year: "2024 - 2028",
-    title: "B.Tech in Computer Science",
-    description: "Started B.Tech in Computer Science Engineering at College of Engineering Vadakara.",
-    type: "education",
-  },
+
   {
     id: "m_iedc_designer",
     year: "2024 - 2026",
@@ -31,7 +25,7 @@ const milestones: Milestone[] = [
     year: "2025",
     title: "Stride Makethon",
     description: "It started as a simple product dev journey.",
-    type: "education",
+    type: "achievement",
   },
   {
     id: "m_hctmm_intern",
@@ -173,9 +167,8 @@ export function JourneySection({ isActive }: JourneySectionProps) {
             return (
               <div
                 key={milestone.id}
-                className={`flex flex-col md:flex-row items-stretch md:items-center gap-4 md:gap-8 transition-all duration-700 relative pl-10 md:pl-0 ${
-                  isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-                } ${isLeft ? "md:flex-row" : "md:flex-row-reverse"}`}
+                className={`flex flex-col md:flex-row items-stretch md:items-center gap-4 md:gap-8 transition-all duration-700 relative pl-10 md:pl-0 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                  } ${isLeft ? "md:flex-row" : "md:flex-row-reverse"}`}
               >
                 <div className={`flex-1 ${isLeft ? "md:text-right" : "text-left"}`}>
                   <div
