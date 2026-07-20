@@ -13,8 +13,8 @@ interface Stat {
 
 const stats: Stat[] = [
   { label: "CLASS", value: "Game Developer", description: "Primary specialization" },
-  { label: "LEVEL", value: ".5", description: "Years of experience" },
-  { label: "GUILD", value: "INFINEO", description: "Current team/company" },
+  { label: "LEVEL", value: "1/2", description: "Years of experience" },
+  { label: "GUILD", value: "None", description: "Current team/company" },
   { label: "REALM", value: "College of Engineering Vadakara", description: "Location" },
 ]
 
