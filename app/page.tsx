@@ -162,7 +162,7 @@ function GameContent() {
   const puzzleSection = useMemo(() => <PuzzleRoom isActive={currentSection === "puzzle"} />, [currentSection === "puzzle"])
 
   return (
-    <main className="bg-background min-h-screen">
+    <main className="bg-transparent min-h-screen relative z-10">
       <GameStart />
       <GameHUD isHidden={hideHud} />
       <GameNavigation currentSection={currentSection} onNavigate={handleNavigate} isHudHidden={hideHud} />

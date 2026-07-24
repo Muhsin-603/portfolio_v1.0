@@ -248,6 +248,10 @@ html.theme-urban {
 
 /* Interactive hover effects like reference site */
 @layer utilities {
+  .bg-radial-vignette {
+    background: radial-gradient(circle, transparent 20%, rgba(10, 8, 20, 0.75) 100%);
+  }
+
   .hover-lift {
     @apply transition-all duration-500 ease-out;
   }

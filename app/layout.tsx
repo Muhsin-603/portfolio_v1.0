@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { GameProvider } from "@/lib/game-context"
 import { SmoothScrollProvider } from "@/components/smooth-scroll-provider"
+import { AmbientBackground } from "@/components/ambient-background"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -36,7 +37,10 @@ export default function RootLayout({
     <html lang="en" className={themeClass}>
       <body className="font-display antialiased">
         <SmoothScrollProvider>
-          <GameProvider>{children}</GameProvider>
+          <GameProvider>
+            <AmbientBackground />
+            {children}
+          </GameProvider>
         </SmoothScrollProvider>
         <Analytics />
       </body>
