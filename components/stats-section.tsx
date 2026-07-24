@@ -52,25 +52,25 @@ export function StatsSection({ isActive }: StatsSectionProps) {
 
   return (
     <div className="min-h-screen py-24 px-4 relative">
-      <div className="max-w-6xl mx-auto mb-12">
+      <div className="max-w-6xl mx-auto mb-16">
         <div className="flex items-center gap-4 mb-4">
-          <div className="h-px flex-1 bg-accent/30" />
-          <h2 className="text-3xl text-foreground tracking-wider">STATS CHAMBER</h2>
-          <div className="h-px flex-1 bg-accent/30" />
+          <div className="rpg-divider flex-1" />
+          <h2 className="text-3xl font-bold tracking-widest rpg-header-gradient">STATS CHAMBER</h2>
+          <div className="rpg-divider flex-1" />
         </div>
-        <p className="text-center text-foreground/60 text-sm">Character attributes and abilities</p>
+        <p className="text-center text-foreground/50 text-sm tracking-wider uppercase">Character attributes and abilities</p>
       </div>
 
       <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-8">
-        <div className="bg-secondary/50 border border-accent/30 p-6 relative">
-          <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-accent" />
-          <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-accent" />
-          <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-accent" />
-          <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-accent" />
+        <div className="rpg-panel p-6 relative">
+          <div className="absolute top-0 left-0 w-4 h-4 border-t border-l border-accent/40" />
+          <div className="absolute top-0 right-0 w-4 h-4 border-t border-r border-accent/40" />
+          <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-accent/40" />
+          <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-accent/40" />
 
-          <h3 className="text-accent text-sm tracking-wider mb-6">CHARACTER INFO</h3>
+          <h3 className="text-accent text-xs font-bold tracking-widest mb-6 uppercase">CHARACTER INFO</h3>
 
-          <div className="w-24 h-24 mx-auto mb-6 border-2 border-accent/50 bg-secondary relative overflow-hidden group/rounded-full">
+          <div className="w-24 h-24 mx-auto mb-6 border border-accent/30 bg-card/80 relative overflow-hidden shadow-[0_0_15px_rgba(0,0,0,0.5)]">
             <Image
               src="/images/Potrait-1.jpeg"
               alt="Character Avatar"
@@ -82,21 +82,21 @@ export function StatsSection({ isActive }: StatsSectionProps) {
 
           <div className="space-y-4">
             {stats.map((stat) => (
-              <div key={stat.label} className="flex justify-between items-center border-b border-accent/20 pb-2">
+              <div key={stat.label} className="flex justify-between items-center border-b border-accent/10 pb-2">
                 <div>
-                  <span className="text-foreground/50 text-xs">{stat.label}</span>
+                  <span className="text-foreground/40 text-xs font-mono tracking-wider">{stat.label}</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-foreground text-sm">{stat.value}</span>
-                  <p className="text-foreground/30 text-xs">{stat.description}</p>
+                  <span className="text-foreground text-sm font-medium">{stat.value}</span>
+                  <p className="text-foreground/30 text-xs mt-0.5">{stat.description}</p>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 pt-4 border-t border-accent/20">
-            <h4 className="text-accent text-xs tracking-wider mb-2">BACKSTORY</h4>
-            <p className="text-foreground/60 text-sm leading-relaxed whitespace-pre-line">
+          <div className="mt-6 pt-4 border-t border-accent/10">
+            <h4 className="text-accent text-xs font-bold tracking-widest mb-2 uppercase">BACKSTORY</h4>
+            <p className="text-foreground/70 text-sm leading-relaxed whitespace-pre-line font-sans">
               Curiosity is the thread that runs through everything I do.{"\n\n"}
               I enjoy understanding how things work, whether that&apos;s a piece of software, a game mechanic, a design decision, or even the small details people rarely notice. That curiosity often turns into projects. Sometimes they&apos;re games, sometimes developer tools or web platforms. The technology changes, but the motivation I have rarely does. I like creating things that solve problems, spark curiosity, or simply make someone&apos;s experience a little better.{"\n\n"}
               I&apos;m drawn to both logic and creativity. I enjoy writing code just as much as thinking about design, storytelling, and the way people interact with what they use. To me, making things is fun.{"\n\n"}
@@ -107,23 +107,23 @@ export function StatsSection({ isActive }: StatsSectionProps) {
         </div>
 
         <div className="space-y-6">
-          <div className="bg-secondary/50 border border-accent/30 p-6 relative">
+          <div className="rpg-panel p-6 relative">
             <div className="absolute -top-3 left-4 bg-background px-2">
-              <span className="text-accent text-xs tracking-wider">SKILLS</span>
+              <span className="text-accent text-xs font-bold tracking-widest uppercase">SKILLS</span>
             </div>
 
             <div className="space-y-4 mt-2">
               {skills.map((skill) => (
                 <div key={skill.name}>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-foreground">{skill.name}</span>
+                  <div className="flex justify-between text-xs mb-1 font-mono">
+                    <span className="text-foreground/80">{skill.name}</span>
                     <span className="text-accent">
                       {skill.level}/{skill.maxLevel}
                     </span>
                   </div>
-                  <div className="h-2 bg-secondary border border-accent/30 overflow-hidden">
+                  <div className="h-3 rpg-progress-bg overflow-hidden">
                     <div
-                      className="h-full bg-accent/70 transition-all duration-1000"
+                      className="h-full rpg-progress-fill transition-all duration-1000"
                       style={{ width: `${(skill.level / skill.maxLevel) * 100}%` }}
                     />
                   </div>
@@ -132,37 +132,37 @@ export function StatsSection({ isActive }: StatsSectionProps) {
             </div>
           </div>
 
-          <div className="bg-secondary/50 border border-accent/30 p-6 relative">
+          <div className="rpg-panel p-6 relative">
             <div className="absolute -top-3 left-4 bg-background px-2">
-              <span className="text-accent text-xs tracking-wider">TRAITS</span>
+              <span className="text-accent text-xs font-bold tracking-widest uppercase">TRAITS</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3 mt-2">
               {traits.map((trait) => (
                 <div
                   key={trait.name}
-                  className="flex items-center gap-2 bg-secondary/80 border border-accent/20 px-3 py-2"
+                  className="flex items-center gap-2 bg-card/60 border border-accent/15 px-3 py-2 rounded-none shadow-[0_2px_8px_rgba(0,0,0,0.2)] hover:border-accent/30 transition-colors"
                 >
                   <span className="text-accent">{trait.icon}</span>
-                  <span className="text-foreground text-sm">{trait.name}</span>
+                  <span className="text-foreground text-sm font-medium">{trait.name}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-secondary/50 border border-accent/30 p-6 relative">
+          <div className="rpg-panel p-6 relative">
             <div className="absolute -top-3 left-4 bg-background px-2">
-              <span className="text-accent text-xs tracking-wider">EQUIPMENT</span>
+              <span className="text-accent text-xs font-bold tracking-widest uppercase">EQUIPMENT</span>
             </div>
 
             <div className="grid grid-cols-3 gap-3 mt-2">
               {equipmentItems.map((item, index) => (
                 <div
                   key={index}
-                  className="aspect-square bg-secondary border border-accent/20 flex flex-col items-center justify-center gap-2 text-foreground/60 text-center p-2 hover:border-accent/50 hover:bg-secondary/80 transition-all cursor-default duration-300 hover:scale-105"
+                  className="aspect-square bg-card/50 border border-accent/15 flex flex-col items-center justify-center gap-2 text-foreground/60 text-center p-2 hover:border-accent/40 hover:bg-card/85 transition-all cursor-default duration-300 hover:scale-105 shadow-[inset_0_0_8px_rgba(255,255,255,0.01),0_2px_8px_rgba(0,0,0,0.3)] rounded-none"
                 >
                   {item.logo}
-                  <span className="text-[10px] text-foreground/40 font-medium tracking-wider uppercase">{item.name}</span>
+                  <span className="text-[10px] text-foreground/40 font-semibold tracking-wider uppercase">{item.name}</span>
                 </div>
               ))}
             </div>

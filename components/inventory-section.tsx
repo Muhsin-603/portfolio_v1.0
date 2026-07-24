@@ -183,24 +183,24 @@ export function InventorySection({ isActive }: InventorySectionProps) {
 
   return (
     <div className="min-h-screen py-24 px-4 relative">
-      <div className="max-w-6xl mx-auto mb-8">
+      <div className="max-w-6xl mx-auto mb-16">
         <div className="flex items-center gap-4 mb-4">
-          <div className="h-px flex-1 bg-accent/30" />
-          <h2 className="text-3xl text-foreground tracking-wider">INVENTORY</h2>
-          <div className="h-px flex-1 bg-accent/30" />
+          <div className="rpg-divider flex-1" />
+          <h2 className="text-3xl font-bold tracking-widest rpg-header-gradient">INVENTORY</h2>
+          <div className="rpg-divider flex-1" />
         </div>
-        <p className="text-center text-foreground/60 text-sm">Collected works and creations</p>
+        <p className="text-center text-foreground/50 text-sm tracking-wider uppercase">Collected works and creations</p>
       </div>
 
-      <div className="max-w-6xl mx-auto mb-8 flex justify-center gap-4">
+      <div className="max-w-6xl mx-auto mb-12 flex justify-center gap-4">
         {(["all", "completed", "in-progress"] as const).map((filterOption) => (
           <button
             key={filterOption}
             onClick={() => setFilter(filterOption)}
-            className={`px-4 py-2 text-sm border transition-all ${
+            className={`px-4 py-2 text-sm border-[0.5px] rounded-none transition-all font-mono tracking-wider ${
               filter === filterOption
-                ? "border-accent bg-accent/20 text-foreground"
-                : "border-accent/30 text-foreground/60 hover:border-accent/50"
+                ? "border-accent bg-accent/15 text-foreground shadow-[0_0_12px_rgba(255,111,97,0.15)]"
+                : "border-accent/20 text-foreground/60 hover:border-accent/40 hover:text-foreground/80 hover:bg-card/30"
             }`}
           >
             {filterOption === "all" ? "All Items" : filterOption === "completed" ? "Completed" : "In Progress"}
@@ -208,85 +208,100 @@ export function InventorySection({ isActive }: InventorySectionProps) {
         ))}
       </div>
 
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {filteredProjects.map((project) => (
-          <button
-            key={project.id}
-            onClick={() => handleProjectClick(project)}
-            className={`text-left p-4 border-2 ${rarityColors[project.rarity]} ${rarityBackgrounds[project.rarity]} 
-              hover:scale-105 transition-all duration-300 relative group`}
-          >
-            <div className="absolute top-2 right-2">
-              <span className={`text-xs font-bold tracking-widest ${rarityColors[project.rarity]}`}>
-                {project.rarity.toUpperCase()}
-              </span>
-            </div>
+      <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {filteredProjects.map((project) => {
+          const splitRarityColor = rarityColors[project.rarity].split(' ')
+          return (
+            <button
+              key={project.id}
+              onClick={() => handleProjectClick(project)}
+              className={`text-left p-4 border-[0.5px] ${splitRarityColor[0]} ${rarityBackgrounds[project.rarity]} rpg-panel rounded-none hover:scale-105 hover:border-accent/40 transition-all duration-300 relative group shadow-[0_4px_16px_rgba(0,0,0,0.3)]`}
+            >
+              {/* Corner Borders matching rarity color */}
+              <div className={`absolute top-0 left-0 w-3 h-3 border-t border-l ${splitRarityColor[0]} opacity-60`} />
+              <div className={`absolute top-0 right-0 w-3 h-3 border-t border-r ${splitRarityColor[0]} opacity-60`} />
+              <div className={`absolute bottom-0 left-0 w-3 h-3 border-b border-l ${splitRarityColor[0]} opacity-60`} />
+              <div className={`absolute bottom-0 right-0 w-3 h-3 border-b border-r ${splitRarityColor[0]} opacity-60`} />
 
-            <div className="w-full aspect-video bg-secondary/50 border border-accent/20 mb-3 relative overflow-hidden flex items-center justify-center">
-              {project.image ? (
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  className="object-cover group-hover:scale-110 transition-transform duration-300"
-                />
-              ) : (
-                <span className="text-foreground/20 text-xs">[ Thumbnail ]</span>
-              )}
-            </div>
+              {/* Rarity Tag with z-10 and whitespace-nowrap to prevent clipping and wrapping */}
+              <div className="absolute top-2 right-2 z-10">
+                <span className={`text-[10px] font-mono font-bold tracking-widest whitespace-nowrap ${splitRarityColor[1]}`}>
+                  {project.rarity.toUpperCase()}
+                </span>
+              </div>
 
-            <p className="text-xs text-accent mb-1">{project.category}</p>
-            <h3 className="text-foreground text-sm font-bold mb-1">{project.title}</h3>
-            <p className="text-foreground/50 text-xs">{project.year}</p>
+              <div className="w-full aspect-video bg-card/60 border border-accent/15 mb-3 relative overflow-hidden flex items-center justify-center rounded-none">
+                {project.image ? (
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    className="object-cover group-hover:scale-110 transition-transform duration-300"
+                  />
+                ) : (
+                  <span className="text-foreground/20 text-xs font-mono">[ Thumbnail ]</span>
+                )}
+              </div>
 
-            <div className="mt-2">
-              <span
-                className={`text-xs px-2 py-0.5 ${
-                  project.status === "completed"
-                    ? "bg-green-500/20 text-green-400"
-                    : project.status === "in-progress"
-                      ? "bg-yellow-500/20 text-yellow-400"
-                      : "bg-foreground/10 text-foreground/50"
-                }`}
-              >
-                {project.status}
-              </span>
-            </div>
-          </button>
-        ))}
+              <p className="text-[10px] text-accent font-mono uppercase tracking-wider mb-1">{project.category}</p>
+              <h3 className="text-foreground text-sm font-bold mb-1.5 leading-snug">{project.title}</h3>
+              <p className="text-foreground/45 text-xs font-mono">{project.year}</p>
+
+              <div className="mt-3">
+                <span
+                  className={`text-[10px] font-mono tracking-wider uppercase px-2 py-0.5 rounded-none ${
+                    project.status === "completed"
+                      ? "bg-green-500/10 border border-green-500/20 text-green-400"
+                      : project.status === "in-progress"
+                        ? "bg-yellow-500/10 border border-yellow-500/20 text-yellow-400"
+                        : "bg-foreground/5 border border-foreground/10 text-foreground/50"
+                  }`}
+                >
+                  {project.status}
+                </span>
+              </div>
+            </button>
+          )
+        })}
 
         {Array.from({ length: Math.max(0, 4 - filteredProjects.length) }).map((_unused, index) => (
-          <div key={`empty-${index}`} className="p-4 border border-dashed border-accent/20 opacity-30">
-            <div className="w-full aspect-video bg-secondary/30 mb-3 flex items-center justify-center">
-              <span className="text-foreground/20 text-2xl">+</span>
+          <div key={`empty-${index}`} className="p-4 border-[0.5px] border-dashed border-accent/15 bg-card/25 rounded-none opacity-25 flex flex-col justify-between min-h-[220px]">
+            <div className="w-full aspect-video bg-card/10 mb-3 flex items-center justify-center border border-dashed border-accent/10 rounded-none">
+              <span className="text-foreground/20 text-2xl font-light font-mono">+</span>
             </div>
-            <p className="text-foreground/30 text-xs text-center">Empty Slot</p>
+            <p className="text-foreground/30 text-xs text-center uppercase tracking-wider font-mono">Empty Slot</p>
           </div>
         ))}
       </div>
 
       {selectedProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/90">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
           <div
-            className={`max-w-2xl w-full border-2 ${rarityColors[selectedProject.rarity]} ${rarityBackgrounds[selectedProject.rarity]} p-6 relative`}
+            className={`max-w-2xl w-full border-[0.5px] ${rarityColors[selectedProject.rarity].split(' ')[0]} ${rarityBackgrounds[selectedProject.rarity]} rpg-panel p-6 relative shadow-[0_12px_48px_rgba(0,0,0,0.8)]`}
           >
+            {/* Corner Borders matching rarity color */}
+            <div className={`absolute top-0 left-0 w-4 h-4 border-t border-l ${rarityColors[selectedProject.rarity].split(' ')[0]} opacity-60`} />
+            <div className={`absolute top-0 right-0 w-4 h-4 border-t border-r ${rarityColors[selectedProject.rarity].split(' ')[0]} opacity-60`} />
+            <div className={`absolute bottom-0 left-0 w-4 h-4 border-b border-l ${rarityColors[selectedProject.rarity].split(' ')[0]} opacity-60`} />
+            <div className={`absolute bottom-0 right-0 w-4 h-4 border-b border-r ${rarityColors[selectedProject.rarity].split(' ')[0]} opacity-60`} />
+
             <button
               onClick={() => setSelectedProject(null)}
-              className="absolute -top-3 -right-3 z-50 w-8 h-8 rounded-full border-2 border-accent bg-secondary flex items-center justify-center hover:bg-accent hover:text-secondary hover:scale-110 transition-all duration-300 shadow-md shadow-accent/30 text-accent font-bold"
+              className="absolute -top-3 -right-3 z-50 w-8 h-8 rounded-none border border-accent bg-card flex items-center justify-center hover:bg-accent hover:text-card hover:scale-110 transition-all duration-300 shadow-md shadow-accent/20 text-accent font-bold font-mono"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="flex justify-between items-center mb-4">
-              <div className={`text-xs font-bold ${rarityColors[selectedProject.rarity]} tracking-wider`}>
+              <div className={`text-xs font-mono font-bold ${rarityColors[selectedProject.rarity].split(' ')[1]} tracking-wider`}>
                 {selectedProject.rarity.toUpperCase()} ITEM
               </div>
-              <div className={`text-xs font-mono font-bold px-2 py-0.5 border ${state.projectsInteracted.includes(selectedProject.id) ? "border-green-500/30 text-green-400 bg-green-500/5" : "border-accent/30 text-accent bg-accent/5"}`}>
+              <div className={`text-xs font-mono font-bold px-2 py-0.5 border-[0.5px] rounded-none ${state.projectsInteracted.includes(selectedProject.id) ? "border-green-500/20 text-green-400 bg-green-500/5" : "border-accent/20 text-accent bg-accent/5"}`}>
                 {state.projectsInteracted.includes(selectedProject.id) ? "✓ XP CLAIMED" : `+${selectedProject.xpReward} XP`}
               </div>
             </div>
 
-            <div className="w-full aspect-video bg-secondary border border-accent/30 mb-6 relative overflow-hidden flex items-center justify-center">
+            <div className="w-full aspect-video bg-card border border-accent/15 mb-6 relative overflow-hidden flex items-center justify-center rounded-none shadow-inner">
               {selectedProject.image ? (
                 <Image
                   src={selectedProject.image}
@@ -295,18 +310,18 @@ export function InventorySection({ isActive }: InventorySectionProps) {
                   className="object-cover"
                 />
               ) : (
-                <span className="text-foreground/30">[ Project Screenshot / Demo ]</span>
+                <span className="text-foreground/30 font-mono text-xs">[ Project Screenshot / Demo ]</span>
               )}
             </div>
 
-            <h3 className="text-2xl text-foreground mb-1">{selectedProject.title}</h3>
-            <p className="text-accent text-sm mb-4">
+            <h3 className="text-2xl text-foreground font-bold mb-1.5">{selectedProject.title}</h3>
+            <p className="text-accent text-sm font-mono mb-4">
               {selectedProject.category} • {selectedProject.role} • {selectedProject.year}
             </p>
             <p className="text-foreground/80 text-sm leading-relaxed mb-4">{selectedProject.description}</p>
 
             <div className="mb-6 pt-4 border-t border-accent/10">
-              <h4 className="text-accent text-xs font-bold tracking-wider mb-2">BACKSTORY & KEY FEATURES</h4>
+              <h4 className="text-accent text-xs font-bold tracking-widest mb-2 uppercase">BACKSTORY & KEY FEATURES</h4>
               <p className="text-foreground/60 text-xs leading-relaxed italic">
                 {selectedProject.backstory}
               </p>
@@ -314,7 +329,7 @@ export function InventorySection({ isActive }: InventorySectionProps) {
 
             <div className="flex flex-wrap gap-2 mb-6">
               {selectedProject.tags.map((tag) => (
-                <span key={tag} className="px-2 py-1 bg-accent/20 border border-accent/30 text-foreground text-xs">
+                <span key={tag} className="px-2.5 py-1 bg-card/60 border border-accent/15 text-foreground/80 text-xs rounded-none font-mono">
                   {tag}
                 </span>
               ))}
@@ -325,7 +340,7 @@ export function InventorySection({ isActive }: InventorySectionProps) {
                 href={selectedProject.projectUrl || "#"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 py-2 bg-accent text-secondary text-sm hover:bg-accent/80 transition-colors text-center font-bold"
+                className="flex-1 py-2 rounded-none bg-accent text-card text-sm hover:bg-accent/90 hover:shadow-[0_0_12px_color-mix(in srgb,var(--accent)_40%,transparent)] transition-all text-center font-bold uppercase tracking-wider"
               >
                 View Project
               </a>
@@ -333,7 +348,7 @@ export function InventorySection({ isActive }: InventorySectionProps) {
                 href={selectedProject.sourceUrl || "#"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 py-2 border border-accent text-foreground text-sm hover:bg-accent/20 transition-colors text-center font-bold"
+                className="flex-1 py-2 rounded-none border border-accent/30 text-foreground text-sm hover:bg-accent/10 transition-all text-center font-bold uppercase tracking-wider"
               >
                 Source Code
               </a>

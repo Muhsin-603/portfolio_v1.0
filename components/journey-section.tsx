@@ -121,11 +121,11 @@ export function JourneySection({ isActive }: JourneySectionProps) {
 
   return (
     <div className="min-h-screen py-24 px-4 relative overflow-hidden">
-      <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-10">
+      <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-5">
         <path
           d="M 0 200 Q 400 100 800 300 T 1600 200"
           stroke="#5F51C2"
-          strokeWidth="2"
+          strokeWidth="1.5"
           fill="none"
           strokeDasharray="10,10"
         />
@@ -138,31 +138,32 @@ export function JourneySection({ isActive }: JourneySectionProps) {
         />
       </svg>
 
-      <div className="max-w-4xl mx-auto mb-12">
+      <div className="max-w-4xl mx-auto mb-16">
         <div className="flex items-center gap-4 mb-4">
-          <div className="h-px flex-1 bg-accent/30" />
-          <h2 className="text-3xl text-foreground tracking-wider">JOURNEY MAP</h2>
-          <div className="h-px flex-1 bg-accent/30" />
+          <div className="rpg-divider flex-1" />
+          <h2 className="text-3xl font-bold tracking-widest rpg-header-gradient">JOURNEY MAP</h2>
+          <div className="rpg-divider flex-1" />
         </div>
-        <p className="text-center text-foreground/60 text-sm">The path traveled through time</p>
+        <p className="text-center text-foreground/50 text-sm tracking-wider uppercase">The path traveled through time</p>
       </div>
 
-      <div className="max-w-4xl mx-auto mb-8 flex justify-center gap-6 flex-wrap">
+      <div className="max-w-4xl mx-auto mb-12 flex justify-center gap-6 flex-wrap">
         {Object.entries(typeIcons).map(([type, icon]) => (
-          <div key={type} className="flex items-center gap-2">
-            <span className={typeColors[type as keyof typeof typeColors]}>{icon}</span>
-            <span className="text-foreground/60 text-xs capitalize">{type}</span>
+          <div key={type} className="flex items-center gap-2 font-mono">
+            <span className={typeColors[type as keyof typeof typeColors].split(' ')[1]}>{icon}</span>
+            <span className="text-foreground/50 text-xs uppercase tracking-wider">{type}</span>
           </div>
         ))}
       </div>
 
       <div className="max-w-4xl mx-auto relative">
-        <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-accent/30 transform -translate-x-1/2 md:translate-x-0" />
+        <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-[1px] bg-gradient-to-b from-accent/10 via-accent/30 to-accent/10 transform -translate-x-1/2 md:translate-x-0" />
 
         <div className="space-y-12">
           {milestones.map((milestone, index) => {
             const isLeft = index % 2 === 0
             const isVisible = visibleMilestones.includes(milestone.id)
+            const splitColors = typeColors[milestone.type].split(' ')
 
             return (
               <div
@@ -172,22 +173,22 @@ export function JourneySection({ isActive }: JourneySectionProps) {
               >
                 <div className={`flex-1 ${isLeft ? "md:text-right" : "text-left"}`}>
                   <div
-                    className={`bg-secondary/50 border ${typeColors[milestone.type]} p-4 w-full md:max-w-sm inline-block
-                      hover:scale-105 transition-transform duration-300`}
+                    className={`rpg-panel border-[0.5px] ${splitColors[0]} p-5 w-full md:max-w-sm inline-block !rounded-[4px]
+                      hover:scale-105 transition-transform duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.4)]`}
                   >
                     <div className={`flex items-center gap-2 mb-2 ${isLeft ? "md:justify-end" : "justify-start"}`}>
-                      <span className={`text-xs ${typeColors[milestone.type]}`}>{milestone.year}</span>
-                      <span className={typeColors[milestone.type]}>{typeIcons[milestone.type]}</span>
+                      <span className={`text-xs font-mono font-bold ${splitColors[1]}`}>{milestone.year}</span>
+                      <span className={splitColors[1]}>{typeIcons[milestone.type]}</span>
                     </div>
-                    <h3 className="text-foreground font-bold mb-1">{milestone.title}</h3>
-                    <p className="text-foreground/60 text-sm">{milestone.description}</p>
+                    <h3 className="text-foreground font-semibold text-base mb-1.5">{milestone.title}</h3>
+                    <p className="text-foreground/60 text-sm leading-relaxed">{milestone.description}</p>
                   </div>
                 </div>
 
                 <div className="absolute left-[9px] top-6 md:relative md:left-auto md:top-auto z-10 flex items-center justify-center">
                   <div
-                    className={`w-3 h-3 md:w-4 md:h-4 ${typeColors[milestone.type]} border-2 bg-secondary rotate-45
-                      transform transition-all duration-300 hover:scale-150`}
+                    className={`w-3 h-3 md:w-4 md:h-4 ${splitColors[0]} border-[1px] bg-card rotate-45
+                      transform transition-all duration-300 hover:scale-150 shadow-[0_0_8px_rgba(0,0,0,0.5)]`}
                   />
                 </div>
 
@@ -197,13 +198,13 @@ export function JourneySection({ isActive }: JourneySectionProps) {
           })}
         </div>
 
-        <div className="mt-12 text-center">
+        <div className="mt-16 text-center">
           <div className="inline-flex flex-col items-center">
-            <div className="w-px h-12 bg-accent/30" />
-            <div className="w-8 h-8 border border-dashed border-accent/30 rotate-45 flex items-center justify-center">
-              <span className="text-accent/50 text-xs -rotate-45">?</span>
+            <div className="w-[1px] h-12 bg-accent/20" />
+            <div className="w-8 h-8 border border-dashed border-accent/20 rotate-45 flex items-center justify-center bg-card/40">
+              <span className="text-accent/40 text-xs -rotate-45 font-mono">?</span>
             </div>
-            <p className="text-foreground/30 text-xs mt-4">To be continued...</p>
+            <p className="text-foreground/30 text-xs mt-4 uppercase tracking-widest font-mono">To be continued...</p>
           </div>
         </div>
       </div>
