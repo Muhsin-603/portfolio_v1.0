@@ -1,14 +1,26 @@
 "use client"
 
 import { useGame } from "@/lib/game-context"
+import { defaultSpawnContent } from "@/lib/portfolio-defaults"
 import { useEffect, useState } from "react"
 import Image from "next/image"
 
 interface SpawnSectionProps {
   isActive: boolean
+  data?: Record<string, unknown>
 }
 
-export function SpawnSection({ isActive }: SpawnSectionProps) {
+export function SpawnSection({ isActive, data }: SpawnSectionProps) {
+  const name = typeof data?.name === "string" && data.name ? data.name : defaultSpawnContent.name
+  const role = typeof data?.role === "string" && data.role ? data.role : defaultSpawnContent.role
+  const tagline =
+    typeof data?.tagline === "string" && data.tagline ? data.tagline : defaultSpawnContent.tagline
+  const subTagline =
+    typeof data?.subTagline === "string" && data.subTagline ? data.subTagline : defaultSpawnContent.subTagline
+  const portraitUrl =
+    typeof data?.portraitUrl === "string" && data.portraitUrl
+      ? data.portraitUrl
+      : defaultSpawnContent.portraitUrl
   const { state, visitArea, incrementClick, discoverLore } = useGame()
   const [showLoreModal, setShowLoreModal] = useState(false)
   const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; delay: number; duration: number }>>([])
@@ -71,10 +83,10 @@ export function SpawnSection({ isActive }: SpawnSectionProps) {
       <div className="text-center z-10 max-w-4xl mx-auto">
         <div className="mb-12">
           <p className="text-accent text-xs sm:text-sm tracking-[0.5em] mb-6 animate-pulse font-medium">YOU ARE VIEWING</p>
-          <h1 className="text-5xl sm:text-7xl md:text-9xl text-foreground mb-6 tracking-wider font-heading">Muhsin P</h1>
+          <h1 className="text-5xl sm:text-7xl md:text-9xl text-foreground mb-6 tracking-wider font-heading">{name}</h1>
           <div className="flex items-center justify-center gap-4 sm:gap-6">
             <div className="h-px w-12 sm:w-20 bg-accent/50" />
-            <p className="text-foreground/80 text-base sm:text-xl tracking-[0.2em] sm:tracking-[0.3em]">GAME DEVELOPER</p>
+            <p className="text-foreground/80 text-base sm:text-xl tracking-[0.2em] sm:tracking-[0.3em]">{role}</p>
             <div className="h-px w-12 sm:w-20 bg-accent/50" />
           </div>
         </div>
@@ -89,8 +101,8 @@ export function SpawnSection({ isActive }: SpawnSectionProps) {
           <div className="absolute inset-0 flex items-center justify-center z-10 overflow-hidden">
             <div className="w-32 h-32 relative">
               <Image
-                src="/images/Potrait-1.jpeg"
-                alt="Muhsin P - Game Developer"
+                src={portraitUrl}
+                alt={`${name} - ${role}`}
                 fill
                 draggable={false}
                 className="object-cover grayscale hover:grayscale-0 group-hover:scale-105 transition-all duration-500 pointer-events-none"
@@ -105,10 +117,10 @@ export function SpawnSection({ isActive }: SpawnSectionProps) {
         </button>
 
         <p className="text-foreground/80 text-lg max-w-xl mx-auto leading-relaxed mb-8">
-          Crafting immersive gaming experiences through code.
+          {tagline}
         </p>
         <p className="text-foreground/60 text-base max-w-md mx-auto leading-relaxed">
-          Explore the map to discover my journey, projects, and secrets hidden throughout this portfolio.
+          {subTagline}
         </p>
 
         <div className="mt-16 animate-bounce">

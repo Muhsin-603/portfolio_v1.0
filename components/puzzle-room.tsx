@@ -64,9 +64,18 @@ const floatingLoreData: FloatingLore[] = [
 
 interface PuzzleRoomProps {
   isActive: boolean
+  data?: {
+    floatingLore?: Array<{
+      id: string
+      x: number
+      y: number
+      content: string
+      discovered?: boolean
+    }>
+  }
 }
 
-export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
+export function PuzzleRoom({ isActive, data }: PuzzleRoomProps) {
   const { state, visitArea, solvePuzzle, discoverLore, findSecret, incrementClick } = useGame()
   const [puzzle, setPuzzle] = useState(puzzles.word.pieces)
   const [selectedPiece, setSelectedPiece] = useState<number | null>(null)
@@ -87,6 +96,16 @@ export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
   const [memorySolved, setMemorySolved] = useState(false)
   const sequenceInputReference = useRef<number[]>([])
   const memoryFlippedReference = useRef<number[]>([])
+
+  const loreSource =
+    Array.isArray(data?.floatingLore) && data.floatingLore.length > 0
+      ? data.floatingLore
+      : floatingLoreData
+  
+      const localLore = loreSource.map((lore) => ({
+    ...lore,
+    discovered: state.secretsFound.includes(lore.id),
+  }))
 
   useEffect(() => {
     if (state.gameStarted && isActive) {
@@ -271,10 +290,7 @@ export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
     setShowLoreModal(loreId)
   }
 
-  const localLore = floatingLoreData.map((lore) => ({
-    ...lore,
-    discovered: state.secretsFound.includes(lore.id),
-  }))
+  
 
   const sortedPuzzle = [...puzzle].sort((firstPiece, secondPiece) => firstPiece.currentPosition - secondPiece.currentPosition)
 

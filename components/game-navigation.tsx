@@ -6,9 +6,10 @@ interface GameNavigationProps {
   currentSection: string
   onNavigate: (section: string) => void
   isHudHidden: boolean
+  extraSections?: Array<{ id: string; label: string }>
 }
 
-const navigationItems = [
+const defaultNavigationItems = [
   { id: "spawn", label: "initial spawn", shortLabel: "HOME" },
   { id: "stats", label: "stats", shortLabel: "ABOUT" },
   { id: "inventory", label: "inventory", shortLabel: "PROJECTS" },
@@ -17,8 +18,16 @@ const navigationItems = [
   { id: "puzzle", label: "secrets", shortLabel: "PUZZLE" },
 ]
 
-export function GameNavigation({ currentSection, onNavigate, isHudHidden }: GameNavigationProps) {
+export function GameNavigation({ currentSection, onNavigate, isHudHidden, extraSections = [] }: GameNavigationProps) {
   const { state, resetGame } = useGame()
+  const navigationItems = [
+    ...defaultNavigationItems,
+    ...extraSections.map((section) => ({
+      id: section.id,
+      label: section.label.toLowerCase(),
+      shortLabel: section.label.slice(0, 8).toUpperCase(),
+    })),
+  ]
 
   if (!state.gameStarted) return null
 

@@ -1,6 +1,7 @@
 "use client"
 
 import { useGame } from "@/lib/game-context"
+import { defaultFactions } from "@/lib/portfolio-defaults"
 import { useEffect } from "react"
 
 interface Faction {
@@ -14,75 +15,15 @@ interface Faction {
   standing: number
 }
 
-const factions: Faction[] = [
-  {
-    id: "ieee",
-    name: "IEEE Computer Society",
-    alliance: "Technology & Leadership",
-    rank: "Computer Society Vice Chair",
-    description: "Led technical initiatives, planned workshops, coordinated hackathons, and supported members in developing technical and professional skills.",
-    color: "border-blue-400 text-blue-400 bg-blue-500/5",
-    members: "120+ Members",
-    standing: 95,
-  },
-  {
-    id: "iedc",
-    name: "Innovation & Entrepreneurship Development Cell",
-    alliance: "Design & Startups",
-    rank: "Lead Poster & UI/UX Designer",
-    description: "Designed posters, marketing materials, and UI/UX flows for campus entrepreneurship and innovation projects.",
-    color: "border-green-400 text-green-400 bg-green-500/5",
-    members: "80+ Members",
-    standing: 90,
-  },
-  {
-    id: "tinkerhub",
-    name: "TinkerHub Campus Faction",
-    alliance: "Peer-to-Peer Learning",
-    rank: "TinkerHub Campus Lead",
-    description: "Managing and conducting campus developer activities aligning with TinkerHub's vision, guiding and mentoring peers and students.",
-    color: "border-yellow-400 text-yellow-400 bg-yellow-500/5",
-    members: "250+ Members",
-    standing: 95,
-  },
-  {
-    id: "foss",
-    name: "FOSS Club",
-    alliance: "Open Source & Free Software",
-    rank: "Open Source Contributor",
-    description: "Contributed to open collaboration, promoted free software alternatives, and participated in community code contributions.",
-    color: "border-purple-400 text-purple-400 bg-purple-500/5",
-    members: "60+ Members",
-    standing: 85,
-  },
-  {
-    id: "gdg",
-    name: "Google Developer Groups Kozhikode",
-    alliance: "Global Tech Ecosystem",
-    rank: "Active Community Member",
-    description: "Participated in developer conferences, Google technology workshops, and local ecosystem network meetups.",
-    color: "border-red-400 text-red-400 bg-red-500/5",
-    members: "1000+ Faction Members",
-    standing: 75,
-  },
-  {
-    id: "figma",
-    name: "Friends of Figma",
-    alliance: "Design & Design Systems",
-    rank: "Design Syndicate Member",
-    description: "Collaborated on design files, learned Figma prototyping best practices, and engaged in UI/UX designer meetups.",
-    color: "border-pink-400 text-pink-400 bg-pink-500/5",
-    members: "300+ Designers",
-    standing: 75,
-  },
-]
-
 interface FactionsSectionProps {
   isActive: boolean
+  data?: Record<string, unknown>
 }
 
-export function FactionsSection({ isActive }: FactionsSectionProps) {
+export function FactionsSection({ isActive, data }: FactionsSectionProps) {
   const { state, visitArea } = useGame()
+  const factions =
+    Array.isArray(data?.factions) && data.factions.length > 0 ? (data.factions as Faction[]) : defaultFactions
 
   useEffect(() => {
     if (state.gameStarted && isActive) {
@@ -108,47 +49,57 @@ export function FactionsSection({ isActive }: FactionsSectionProps) {
       </div>
 
       <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {factions.map((faction) => (
-          <div
-            key={faction.id}
-            className={`p-6 border-2 ${faction.color} relative hover:scale-102 transition-transform duration-300`}
-          >
-            <div className="flex justify-between items-start mb-4">
-              <div>
-                <span className="text-xs text-accent uppercase tracking-wider block mb-1">
-                  {faction.alliance}
+        {factions.map((faction) => {
+          const safeStanding = Number.isFinite(faction.standing)
+            ? Math.min(100, Math.max(0, faction.standing))
+            : 0
+          const safeColor =
+            typeof faction.color === "string" && faction.color.trim()
+              ? faction.color
+              : "border-accent text-accent bg-accent/5"
+
+          return (
+            <div
+              key={faction.id}
+              className={`p-6 border-2 ${safeColor} relative hover:scale-102 transition-transform duration-300`}
+            >
+              <div className="flex justify-between items-start mb-4">
+                <div>
+                  <span className="text-xs text-accent uppercase tracking-wider block mb-1">
+                    {faction.alliance}
+                  </span>
+                  <h3 className="text-foreground text-lg font-bold">{faction.name}</h3>
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <span className="text-foreground/80 text-xs font-mono font-bold block">
+                  Rank: {faction.rank}
                 </span>
-                <h3 className="text-foreground text-lg font-bold">{faction.name}</h3>
+                <span className="text-foreground/40 text-xs font-mono block">
+                  Size: {faction.members}
+                </span>
+              </div>
+
+              <p className="text-foreground/75 text-sm leading-relaxed mb-6 h-20 overflow-y-auto">
+                {faction.description}
+              </p>
+
+              <div className="pt-4 border-t border-accent/10">
+                <div className="flex justify-between text-xs font-mono mb-2">
+                  <span>Reputation: {getReputationLevel(safeStanding)}</span>
+                  <span>{safeStanding}/100</span>
+                </div>
+                <div className="w-full bg-secondary h-2 border border-accent/30 overflow-hidden">
+                  <div
+                    className="bg-accent h-full transition-all duration-1000"
+                    style={{ width: `${safeStanding}%` }}
+                  />
+                </div>
               </div>
             </div>
-
-            <div className="mb-4">
-              <span className="text-foreground/80 text-xs font-mono font-bold block">
-                Rank: {faction.rank}
-              </span>
-              <span className="text-foreground/40 text-xs font-mono block">
-                Size: {faction.members}
-              </span>
-            </div>
-
-            <p className="text-foreground/75 text-sm leading-relaxed mb-6 h-20 overflow-y-auto">
-              {faction.description}
-            </p>
-
-            <div className="pt-4 border-t border-accent/10">
-              <div className="flex justify-between text-xs font-mono mb-2">
-                <span>Reputation: {getReputationLevel(faction.standing)}</span>
-                <span>{faction.standing}/100</span>
-              </div>
-              <div className="w-full bg-secondary h-2 border border-accent/30 overflow-hidden">
-                <div
-                  className="bg-accent h-full transition-all duration-1000"
-                  style={{ width: `${faction.standing}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )

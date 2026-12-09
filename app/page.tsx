@@ -13,8 +13,43 @@ import { FactionsSection } from "@/components/factions-section"
 import { PuzzleRoom } from "@/components/puzzle-room"
 import { WorldMap } from "@/components/world-map"
 import { useGame } from "@/lib/game-context"
+import { fetchActiveSections, KNOWN_SECTION_IDS, type PortfolioSection } from "@/lib/supabase"
 import { useLenis } from "lenis/react"
 import { Footer } from "@/components/footer"
+
+function GenericSection({ section }: { section: PortfolioSection }) {
+  const content =
+    section.content && typeof section.content === "object" && !Array.isArray(section.content)
+      ? section.content
+      : {}
+  const title = typeof content.title === "string" && content.title.trim() ? content.title : section.label
+  const description = typeof content.description === "string" ? content.description : ""
+  const items = Array.isArray(content.items) ? content.items : []
+
+  return (
+    <div className="min-h-[60vh] py-24 px-4">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex items-center gap-4 mb-6">
+          <div className="h-px flex-1 bg-accent/30" />
+          <h2 className="text-3xl text-foreground tracking-wider uppercase">{title}</h2>
+          <div className="h-px flex-1 bg-accent/30" />
+        </div>
+        {description && <p className="text-center text-foreground/70 text-sm mb-8 max-w-2xl mx-auto">{description}</p>}
+        {items.length > 0 && (
+          <div className="grid md:grid-cols-2 gap-4">
+            {items.map((item, index) => (
+              <div key={index} className="bg-secondary/50 border border-accent/30 p-5 rounded-lg">
+                <pre className="text-foreground/80 text-xs whitespace-pre-wrap font-sans">
+                  {typeof item === "string" ? item : JSON.stringify(item, null, 2)}
+                </pre>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
 
 function GameContent() {
   const { state, incrementClick } = useGame()
@@ -22,8 +57,21 @@ function GameContent() {
   const [currentSection, setCurrentSection] = useState("spawn")
   const [showMap, setShowMap] = useState(false)
   const [hideHud, setHideHud] = useState(false)
+  const [remoteSections, setRemoteSections] = useState<PortfolioSection[]>([])
   const isHudHiddenRef = useRef(false)
   const lastScrollY = useRef(0)
+
+  useEffect(() => {
+    let active = true
+    fetchActiveSections().then((sections) => {
+      if (active && sections.length > 0) {
+        setRemoteSections(sections)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     if (!state.gameStarted) {
@@ -106,12 +154,30 @@ function GameContent() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [state.gameStarted])
 
+  const activeSections: PortfolioSection[] =
+    remoteSections.length > 0
+      ? remoteSections
+      : KNOWN_SECTION_IDS.map((id, index) => ({
+          id,
+          label: id,
+          content: {},
+          sort_order: index,
+          is_active: true,
+        }))
+
+  const extraSections = activeSections.filter(
+    (section) => !(KNOWN_SECTION_IDS as readonly string[]).includes(section.id),
+  )
+
   useEffect(() => {
     if (!state.gameStarted) {
       return
     }
 
-    const sections = ["spawn", "stats", "inventory", "journey", "factions", "puzzle"]
+    const sections =
+      remoteSections.length > 0
+        ? remoteSections.map((section) => section.id)
+        : [...KNOWN_SECTION_IDS]
     const observerOptions = {
       root: null,
       rootMargin: "-40% 0px -40% 0px",
@@ -143,7 +209,7 @@ function GameContent() {
         }
       })
     }
-  }, [state.gameStarted])
+  }, [state.gameStarted, remoteSections])
 
   const handleNavigate = (section: string) => {
     incrementClick()
@@ -165,7 +231,12 @@ function GameContent() {
     <main className="bg-background min-h-screen">
       <GameStart />
       <GameHUD isHidden={hideHud} />
-      <GameNavigation currentSection={currentSection} onNavigate={handleNavigate} isHudHidden={hideHud} />
+      <GameNavigation
+        currentSection={currentSection}
+        onNavigate={handleNavigate}
+        isHudHidden={hideHud}
+        extraSections={extraSections}
+      />
       <NotificationToast />
 
       {state.gameStarted && (
@@ -190,24 +261,22 @@ function GameContent() {
           )}
 
           <div className="pt-28 md:pt-36 pb-0">
-            <section id="spawn" className="scroll-mt-24 md:scroll-mt-32">
-              <SpawnSection isActive={currentSection === "spawn"} />
-            </section>
-            <section id="stats" className="scroll-mt-24 md:scroll-mt-32">
-              <StatsSection isActive={currentSection === "stats"} />
-            </section>
-            <section id="inventory" className="scroll-mt-24 md:scroll-mt-32">
-              <InventorySection isActive={currentSection === "inventory"} />
-            </section>
-            <section id="journey" className="scroll-mt-24 md:scroll-mt-32">
-              <JourneySection isActive={currentSection === "journey"} />
-            </section>
-            <section id="factions" className="scroll-mt-24 md:scroll-mt-32">
-              <FactionsSection isActive={currentSection === "factions"} />
-            </section>
-            <section id="puzzle" className="scroll-mt-24 md:scroll-mt-32">
-              <PuzzleRoom isActive={currentSection === "puzzle"} />
-            </section>
+            {activeSections.map((section) => {
+              const isActive = currentSection === section.id
+              return (
+                <section key={section.id} id={section.id} className="scroll-mt-24 md:scroll-mt-32">
+                  {section.id === "spawn" && <SpawnSection isActive={isActive} data={section.content} />}
+                  {section.id === "stats" && <StatsSection isActive={isActive} data={section.content} />}
+                  {section.id === "inventory" && <InventorySection isActive={isActive} data={section.content} />}
+                  {section.id === "journey" && <JourneySection isActive={isActive} data={section.content} />}
+                  {section.id === "factions" && <FactionsSection isActive={isActive} data={section.content} />}
+                  {section.id === "puzzle" && <PuzzleRoom isActive={isActive} data={section.content} />}
+                  {!(KNOWN_SECTION_IDS as readonly string[]).includes(section.id) && (
+                    <GenericSection section={section} />
+                  )}
+                </section>
+              )
+            })}
           </div>
           <Footer />
         </>

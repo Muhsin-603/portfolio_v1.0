@@ -1,6 +1,7 @@
 "use client"
 
 import { useGame } from "@/lib/game-context"
+import { defaultMilestones } from "@/lib/portfolio-defaults"
 import { useEffect, useState } from "react"
 
 interface Milestone {
@@ -10,66 +11,6 @@ interface Milestone {
   description: string
   type: "education" | "work" | "achievement" | "personal"
 }
-
-const milestones: Milestone[] = [
-
-  {
-    id: "m_iedc_designer",
-    year: "2024 - 2026",
-    title: "Designer - IEDC CEV",
-    description: "Designed marketing poster designs and creative UI/UX interfaces for campus startups.",
-    type: "work",
-  },
-  {
-    id: "m1",
-    year: "2025",
-    title: "Stride Makethon",
-    description: "It started as a simple product dev journey.",
-    type: "achievement",
-  },
-  {
-    id: "m_hctmm_intern",
-    year: "2025",
-    title: "UX Designer Intern - HCTMM Medtech",
-    description: "Designed accessible, user-centered wireframes and prototypes for medical solutions.",
-    type: "work",
-  },
-  {
-    id: "m_ieee_vice",
-    year: "2025 - 2026",
-    title: "IEEE Computer Society Vice Chair",
-    description: "Organized technical hackathons, workshops, and peer-to-peer knowledge-sharing sessions.",
-    type: "work",
-  },
-  {
-    id: "m2",
-    year: "2025",
-    title: "Lullaby Down Below",
-    description: "A 2D adventure game built on a custom Java engine - my first major game development milestone.",
-    type: "achievement",
-  },
-  {
-    id: "m_communities",
-    year: "2025 - Present",
-    title: "Tech Community Guilds",
-    description: "Joined TinkerHub CEV, FOSS Club, GDG Kozhikode, and Friends of Figma design community.",
-    type: "personal",
-  },
-  {
-    id: "m_infineo",
-    year: "2026 - Present",
-    title: "Game Designer - Infineo",
-    description: "Designing browser-based game prototypes blending storytelling, logic, and AI workflows.",
-    type: "work",
-  },
-  {
-    id: "m_tinkerhub_lead",
-    year: "2026 - Present",
-    title: "Campus Lead - TinkerHub CEV",
-    description: "Appointed as the TinkerHub Campus Lead; coordinating developer activities and mentoring students.",
-    type: "work",
-  },
-]
 
 const typeIcons = {
   education: "◈",
@@ -87,11 +28,16 @@ const typeColors = {
 
 interface JourneySectionProps {
   isActive: boolean
+  data?: Record<string, unknown>
 }
 
-export function JourneySection({ isActive }: JourneySectionProps) {
+export function JourneySection({ isActive, data }: JourneySectionProps) {
   const { state, visitArea, discoverLore } = useGame()
   const [visibleMilestones, setVisibleMilestones] = useState<string[]>([])
+  const milestones =
+    Array.isArray(data?.milestones) && data.milestones.length > 0
+      ? (data.milestones as Milestone[])
+      : defaultMilestones
 
   useEffect(() => {
     if (state.gameStarted && isActive) {
@@ -117,7 +63,7 @@ export function JourneySection({ isActive }: JourneySectionProps) {
       }, index * 300),
     )
     return () => timers.forEach(clearTimeout)
-  }, [isActive])
+  }, [isActive, milestones])
 
   return (
     <div className="min-h-screen py-24 px-4 relative overflow-hidden">
@@ -163,6 +109,9 @@ export function JourneySection({ isActive }: JourneySectionProps) {
           {milestones.map((milestone, index) => {
             const isLeft = index % 2 === 0
             const isVisible = visibleMilestones.includes(milestone.id)
+            const safeType = Object.prototype.hasOwnProperty.call(typeColors, milestone.type)
+              ? milestone.type
+              : ("personal" as const)
 
             return (
               <div
@@ -172,21 +121,21 @@ export function JourneySection({ isActive }: JourneySectionProps) {
               >
                 <div className={`flex-1 ${isLeft ? "md:text-right" : "text-left"}`}>
                   <div
-                    className={`bg-secondary/50 border ${typeColors[milestone.type]} p-4 w-full md:max-w-sm inline-block
+                    className={`bg-secondary/50 border ${typeColors[safeType]} p-4 w-full md:max-w-sm inline-block
                       hover:scale-105 transition-transform duration-300`}
                   >
                     <div className={`flex items-center gap-2 mb-2 ${isLeft ? "md:justify-end" : "justify-start"}`}>
-                      <span className={`text-xs ${typeColors[milestone.type]}`}>{milestone.year}</span>
-                      <span className={typeColors[milestone.type]}>{typeIcons[milestone.type]}</span>
+                      <span className={`text-xs ${typeColors[safeType]}`}>{milestone.year}</span>
+                      <span className={typeColors[safeType]}>{typeIcons[safeType]}</span>
                     </div>
                     <h3 className="text-foreground font-bold mb-1">{milestone.title}</h3>
                     <p className="text-foreground/60 text-sm">{milestone.description}</p>
                   </div>
                 </div>
 
-                <div className="absolute left-[9px] top-6 md:relative md:left-auto md:top-auto z-10 flex items-center justify-center">
+                <div className="absolute left-2.25 top-6 md:relative md:left-auto md:top-auto z-10 flex items-center justify-center">
                   <div
-                    className={`w-3 h-3 md:w-4 md:h-4 ${typeColors[milestone.type]} border-2 bg-secondary rotate-45
+                    className={`w-3 h-3 md:w-4 md:h-4 ${typeColors[safeType]} border-2 bg-secondary rotate-45
                       transform transition-all duration-300 hover:scale-150`}
                   />
                 </div>

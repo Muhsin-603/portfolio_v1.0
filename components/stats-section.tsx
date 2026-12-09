@@ -4,6 +4,7 @@ import { useGame } from "@/lib/game-context"
 import { useEffect } from "react"
 import Image from "next/image"
 import { equipmentItems } from "@/lib/equipment-data"
+import { defaultBackstory, defaultSkills, defaultStats, defaultTraits } from "@/lib/portfolio-defaults"
 
 interface Stat {
   label: string
@@ -11,37 +12,21 @@ interface Stat {
   description: string
 }
 
-const stats: Stat[] = [
-  { label: "CLASS", value: "Game Developer", description: "Primary specialization" },
-  { label: "LEVEL", value: "1/2", description: "Years of experience" },
-  { label: "GUILD", value: "None", description: "Current team/company" },
-  { label: "REALM", value: "College of Engineering Vadakara", description: "Location" },
-]
-
-const skills = [
-  { name: "Unity", level: 20, maxLevel: 100 },
-  { name: "Unreal Engine", level: 1, maxLevel: 100 },
-  { name: "C#", level: 10, maxLevel: 100 },
-  { name: "C++", level: 5, maxLevel: 100 },
-  { name: "Web Development", level: 20, maxLevel: 100 },
-  { name: "Web Games", level: 50, maxLevel: 100 },
-  { name: "3D Modeling", level: 0, maxLevel: 100 },
-]
-
-const traits = [
-  { name: "Problem Solving", icon: "◆" },
-  { name: "Creativity", icon: "◆" },
-  { name: "Team Player", icon: "◆" },
-  { name: "Quick Learner", icon: "◆" },
-  { name: "Over Thinker", icon: "◆" },
-]
-
 interface StatsSectionProps {
   isActive: boolean
+  data?: Record<string, unknown>
 }
 
-export function StatsSection({ isActive }: StatsSectionProps) {
+export function StatsSection({ isActive, data }: StatsSectionProps) {
   const { state, visitArea, unlockAchievement } = useGame()
+  const stats = Array.isArray(data?.stats) && data.stats.length > 0 ? (data.stats as Stat[]) : defaultStats
+  const skills =
+    Array.isArray(data?.skills) && data.skills.length > 0 ? (data.skills as typeof defaultSkills) : defaultSkills
+  const traits =
+    Array.isArray(data?.traits) && data.traits.length > 0 ? (data.traits as typeof defaultTraits) : defaultTraits
+  const portraitUrl =
+    typeof data?.portraitUrl === "string" && data.portraitUrl ? data.portraitUrl : "/images/Potrait-1.jpeg"
+  const backstory = typeof data?.backstory === "string" && data.backstory ? data.backstory : defaultBackstory
 
   useEffect(() => {
     if (state.gameStarted && isActive) {
@@ -72,7 +57,7 @@ export function StatsSection({ isActive }: StatsSectionProps) {
 
           <div className="w-24 h-24 mx-auto mb-6 border-2 border-accent/50 bg-secondary relative overflow-hidden group/rounded-full">
             <Image
-              src="/images/Potrait-1.jpeg"
+              src={portraitUrl}
               alt="Character Avatar"
               fill
               draggable={false}
@@ -96,13 +81,7 @@ export function StatsSection({ isActive }: StatsSectionProps) {
 
           <div className="mt-6 pt-4 border-t border-accent/20">
             <h4 className="text-accent text-xs tracking-wider mb-2">BACKSTORY</h4>
-            <p className="text-foreground/60 text-sm leading-relaxed whitespace-pre-line">
-              Curiosity is the thread that runs through everything I do.{"\n\n"}
-              I enjoy understanding how things work, whether that&apos;s a piece of software, a game mechanic, a design decision, or even the small details people rarely notice. That curiosity often turns into projects. Sometimes they&apos;re games, sometimes developer tools or web platforms. The technology changes, but the motivation I have rarely does. I like creating things that solve problems, spark curiosity, or simply make someone&apos;s experience a little better.{"\n\n"}
-              I&apos;m drawn to both logic and creativity. I enjoy writing code just as much as thinking about design, storytelling, and the way people interact with what they use. To me, making things is fun.{"\n\n"}
-              I&apos;m still exploring, still experimenting, and still finding better ways to build. Every project leaves me with more questions than answers, and yeah I think that&apos;s how it is.{"\n\n"}
-              It means there&apos;s always something new to learn, improve, and create.
-            </p>
+            <p className="text-foreground/60 text-sm leading-relaxed whitespace-pre-line">{backstory}</p>
           </div>
         </div>
 
