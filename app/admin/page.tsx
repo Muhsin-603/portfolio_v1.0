@@ -104,10 +104,11 @@ export default function AdminPage() {
   const [statusMessage, setStatusMessage] = useState("")
   const [errorMessage, setErrorMessage] = useState("")
 
-  const [spawnTitle, setSpawnTitle] = useState("")
-  const [spawnSubtitle, setSpawnSubtitle] = useState("")
+  const [spawnName, setSpawnName] = useState("")
+  const [spawnRole, setSpawnRole] = useState("")
   const [spawnTagline, setSpawnTagline] = useState("")
-  const [spawnCtaText, setSpawnCtaText] = useState("")
+  const [spawnSubTagline, setSpawnSubTagline] = useState("")
+  const [spawnImageUrl, setSpawnImageUrl] = useState("")
 
   const [statsPortraitUrl, setStatsPortraitUrl] = useState("")
   const [statsBackstory, setStatsBackstory] = useState("")
@@ -154,10 +155,13 @@ export default function AdminPage() {
     setRawJsonText(JSON.stringify(content, null, 2))
     setShowRawJson(false)
 
-    setSpawnTitle(asString(content.title))
-    setSpawnSubtitle(asString(content.subtitle))
+    setSpawnImageUrl(asString(content.image || content.portraitUrl, "/images/Potrait-1.jpeg"))
+
+    setSpawnName(asString(content.name))
+    setSpawnRole(asString(content.role))
     setSpawnTagline(asString(content.tagline))
-    setSpawnCtaText(asString(content.ctaText))
+    setSpawnSubTagline(asString(content.subTagline))
+    setSpawnImageUrl(asString(content.portraitUrl || content.image, "/images/Potrait-1.jpeg"))
 
     setStatsPortraitUrl(asString(content.portraitUrl))
     setStatsBackstory(asString(content.backstory))
@@ -290,14 +294,14 @@ export default function AdminPage() {
       return {
         payload: {
           ...base,
-          title: spawnTitle,
-          subtitle: spawnSubtitle,
+          name: spawnName,
+          role: spawnRole,
           tagline: spawnTagline,
-          ctaText: spawnCtaText,
+          subTagline: spawnSubTagline,
+          portraitUrl: spawnImageUrl,
         },
       }
     }
-
     if (sectionId === "stats") {
       return {
         payload: {
@@ -906,20 +910,20 @@ export default function AdminPage() {
                     {selectedId === "spawn" && (
                       <div className="grid sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-xs text-foreground/70 mb-1">Title</label>
+                          <label className="block text-xs text-foreground/70 mb-1">Name</label>
                           <input
                             type="text"
-                            value={spawnTitle}
-                            onChange={(event) => setSpawnTitle(event.target.value)}
+                            value={spawnName}
+                            onChange={(event) => setSpawnName(event.target.value)}
                             className={inputClass}
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-foreground/70 mb-1">Subtitle</label>
+                          <label className="block text-xs text-foreground/70 mb-1">Role</label>
                           <input
                             type="text"
-                            value={spawnSubtitle}
-                            onChange={(event) => setSpawnSubtitle(event.target.value)}
+                            value={spawnRole}
+                            onChange={(event) => setSpawnRole(event.target.value)}
                             className={inputClass}
                           />
                         </div>
@@ -932,14 +936,55 @@ export default function AdminPage() {
                             className={inputClass}
                           />
                         </div>
-                        <div>
-                          <label className="block text-xs text-foreground/70 mb-1">CTA Button Text</label>
-                          <input
-                            type="text"
-                            value={spawnCtaText}
-                            onChange={(event) => setSpawnCtaText(event.target.value)}
+                        <div className="sm:col-span-2">
+                          <label className="block text-xs text-foreground/70 mb-1">Sub-Tagline</label>
+                          <textarea
+                            value={spawnSubTagline}
+                            onChange={(event) => setSpawnSubTagline(event.target.value)}
+                            rows={2}
                             className={inputClass}
                           />
+                        </div>
+                        <div className="sm:col-span-2 space-y-2">
+                          <label className="block text-xs text-foreground/70">Portrait / Avatar URL</label>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              type="text"
+                              value={spawnImageUrl}
+                              onChange={(event) => setSpawnImageUrl(event.target.value)}
+                              placeholder="/images/Potrait-1.jpeg or uploaded URL"
+                              className={`${inputClass} flex-1 min-w-50`}
+                            />
+                            <label className="px-3 py-2 border border-accent/50 rounded text-xs text-accent cursor-pointer hover:bg-accent/10">
+                              Upload
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={async (event) => {
+                                  const file = event.target.files?.[0]
+                                  event.target.value = ""
+                                  if (!file) return
+                                  const publicUrl = await uploadImageFile(file, "spawn")
+                                  if (publicUrl) setSpawnImageUrl(publicUrl)
+                                }}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => deleteImageByUrl(spawnImageUrl, () => setSpawnImageUrl(""))}
+                              className="px-3 py-2 border border-red-400/50 rounded text-xs text-red-400 hover:bg-red-500/10"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                          {spawnImageUrl && (
+                            <img
+                              src={spawnImageUrl}
+                              alt="Spawn preview"
+                              className="w-16 h-16 object-cover rounded border border-accent/30 mt-1"
+                            />
+                          )}
                         </div>
                       </div>
                     )}
