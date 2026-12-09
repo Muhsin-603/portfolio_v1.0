@@ -102,21 +102,21 @@ export function JourneySection({ isActive }: JourneySectionProps) {
         discoverLore(storyLore.id)
       }
     }
-  }, [state.gameStarted, isActive, visitArea, discoverLore])
+  }, [state.gameStarted, isActive, visitArea, discoverLore, state.loreFragments])
 
   useEffect(() => {
-    if (isActive) {
-      milestones.forEach((milestone, index) => {
-        setTimeout(() => {
-          setVisibleMilestones((previousVisible) => {
-            if (previousVisible.includes(milestone.id)) {
-              return previousVisible
-            }
-            return [...previousVisible, milestone.id]
-          })
-        }, index * 300)
-      })
-    }
+    if (!isActive) return
+    const timers = milestones.map((milestone, index) =>
+      setTimeout(() => {
+        setVisibleMilestones((previousVisible) => {
+          if (previousVisible.includes(milestone.id)) {
+            return previousVisible
+          }
+          return [...previousVisible, milestone.id]
+        })
+      }, index * 300),
+    )
+    return () => timers.forEach(clearTimeout)
   }, [isActive])
 
   return (

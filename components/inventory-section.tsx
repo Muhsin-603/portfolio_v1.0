@@ -266,13 +266,18 @@ export function InventorySection({ isActive }: InventorySectionProps) {
       </div>
 
       {selectedProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/90">
+        <div
+          onClick={() => setSelectedProject(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/90 overflow-y-auto"
+        >
           <div
-            className={`max-w-2xl w-full border-2 ${rarityColors[selectedProject.rarity]} ${rarityBackgrounds[selectedProject.rarity]} p-6 relative`}
+            onClick={(event) => event.stopPropagation()}
+            className={`max-w-2xl w-full max-h-[90vh] overflow-y-auto border-2 ${rarityColors[selectedProject.rarity]} ${rarityBackgrounds[selectedProject.rarity]} p-6 relative my-auto`}
           >
             <button
               onClick={() => setSelectedProject(null)}
-              className="absolute -top-3 -right-3 z-50 w-8 h-8 rounded-full border-2 border-accent bg-secondary flex items-center justify-center hover:bg-accent hover:text-secondary hover:scale-110 transition-all duration-300 shadow-md shadow-accent/30 text-accent font-bold"
+              aria-label="Close project details"
+              className="absolute top-3 right-3 z-50 w-8 h-8 rounded-full border-2 border-accent bg-secondary flex items-center justify-center hover:bg-accent hover:text-secondary hover:scale-110 transition-all duration-300 shadow-md shadow-accent/30 text-accent font-bold"
             >
               <X className="w-4 h-4" />
             </button>

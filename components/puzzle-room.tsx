@@ -67,13 +67,12 @@ interface PuzzleRoomProps {
 }
 
 export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
-  const { state, visitArea, solvePuzzle, discoverLore, incrementClick } = useGame()
+  const { state, visitArea, solvePuzzle, discoverLore, findSecret, incrementClick } = useGame()
   const [puzzle, setPuzzle] = useState(puzzles.word.pieces)
   const [selectedPiece, setSelectedPiece] = useState<number | null>(null)
   const [isSolved, setIsSolved] = useState(false)
-  const [localLore, setLocalLore] = useState(floatingLoreData)
   const [showLoreModal, setShowLoreModal] = useState<string | null>(null)
-  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; size: number }>>([])
+  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; size: number; delay: number; duration: number }>>([])
 
   const [sequenceInput, setSequenceInput] = useState<number[]>([])
   const [sequenceSolved, setSequenceSolved] = useState(false)
@@ -104,6 +103,8 @@ export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
       x: Math.random() * 100,
       y: Math.random() * 100,
       size: Math.random() * 3 + 1,
+      delay: Math.random() * 3,
+      duration: 2 + Math.random() * 3,
     }))
     setParticles(newParticles)
 
@@ -266,14 +267,14 @@ export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
 
   const handleLoreClick = (loreId: string) => {
     incrementClick()
-    setLocalLore((previousLore) => previousLore.map((fragment) => (fragment.id === loreId ? { ...fragment, discovered: true } : fragment)))
+    findSecret(loreId)
     setShowLoreModal(loreId)
-
-    const gameLore = state.loreFragments.find((fragment) => !fragment.discovered)
-    if (gameLore) {
-      discoverLore(gameLore.id)
-    }
   }
+
+  const localLore = floatingLoreData.map((lore) => ({
+    ...lore,
+    discovered: state.secretsFound.includes(lore.id),
+  }))
 
   const sortedPuzzle = [...puzzle].sort((firstPiece, secondPiece) => firstPiece.currentPosition - secondPiece.currentPosition)
 
@@ -290,8 +291,8 @@ export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
             top: `${particle.y}%`,
             width: particle.size,
             height: particle.size,
-            animationDelay: `${Math.random() * 3}s`,
-            animationDuration: `${2 + Math.random() * 3}s`,
+            animationDelay: `${particle.delay}s`,
+            animationDuration: `${particle.duration}s`,
           }}
         />
       ))}
@@ -363,7 +364,7 @@ export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
           {isSolved ? (
             <div className="text-center">
               <p className="text-green-400 text-lg font-bold mb-2">SOLVED!</p>
-              <p className="text-accent text-sm">+40 XP</p>
+              <p className="text-accent text-sm">+15 XP</p>
             </div>
           ) : (
             <p className="text-center text-foreground/50 text-xs">
@@ -407,7 +408,7 @@ export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
           {sequenceSolved ? (
             <div className="text-center">
               <p className="text-green-400 text-lg font-bold mb-2">SOLVED!</p>
-              <p className="text-accent text-sm">+40 XP</p>
+              <p className="text-accent text-sm">+15 XP</p>
             </div>
           ) : (
             <button
@@ -450,7 +451,7 @@ export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
           {memorySolved && (
             <div className="text-center">
               <p className="text-green-400 text-lg font-bold mb-2">ALL PAIRS MATCHED!</p>
-              <p className="text-accent text-sm">+40 XP</p>
+              <p className="text-accent text-sm">+15 XP</p>
             </div>
           )}
         </div>
@@ -497,7 +498,7 @@ export function PuzzleRoom({ isActive }: PuzzleRoomProps) {
               </p>
             </div>
 
-            <div className="text-center text-accent text-sm mb-6">+10 XP</div>
+            <div className="text-center text-accent text-sm mb-6">+15 XP</div>
 
             <button
               onClick={() => setShowLoreModal(null)}

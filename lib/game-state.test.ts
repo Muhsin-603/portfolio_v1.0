@@ -107,4 +107,74 @@ describe("Game Reducer & State Persistence Validation", () => {
     assert.deepStrictEqual(state2.projectsInteracted, ["project-a"]);
     assert.strictEqual(state2.experience, 15);
   });
+
+  test("VISIT_AREA requires all 6 areas for explorer", () => {
+    let state = createTestState();
+    for (const area of ["spawn", "stats", "inventory", "journey", "factions"]) {
+      state = gameReducer(state, { type: "VISIT_AREA", area, timestamp: 1000 });
+    }
+    assert.strictEqual(state.achievements.find((a) => a.id === "explorer")?.unlocked, false);
+
+    state = gameReducer(state, { type: "VISIT_AREA", area: "puzzle", timestamp: 1000 });
+    assert.strictEqual(state.achievements.find((a) => a.id === "explorer")?.unlocked, true);
+  });
+
+  test("SOLVE_PUZZLE does not double-award puzzle_master and unlocks completionist", () => {
+    const state = {
+      ...createTestState(),
+      achievements: [
+        ...createTestState().achievements.map((a) => ({ ...a, unlocked: true })),
+        {
+          id: "puzzle_master",
+          title: "Puzzle Master",
+          description: "Solve your first puzzle",
+          points: 25,
+          unlocked: true,
+          icon: "🧩",
+        },
+        {
+          id: "puzzle_solver",
+          title: "All Puzzles Complete",
+          description: "Solve all available puzzles",
+          points: 60,
+          unlocked: false,
+          icon: "🏆",
+        },
+        {
+          id: "completionist",
+          title: "Completionist",
+          description: "Unlock all other achievements",
+          points: 100,
+          unlocked: false,
+          icon: "👑",
+        },
+      ],
+    };
+
+    const afterFirst = gameReducer(state, { type: "SOLVE_PUZZLE", id: "word_puzzle" });
+    assert.strictEqual(afterFirst.experience, 15);
+
+    const afterSecond = gameReducer(afterFirst, { type: "SOLVE_PUZZLE", id: "sequence_puzzle" });
+    const afterThird = gameReducer(afterSecond, { type: "SOLVE_PUZZLE", id: "memory_puzzle" });
+    assert.strictEqual(afterThird.achievements.find((a) => a.id === "puzzle_solver")?.unlocked, true);
+    assert.strictEqual(afterThird.achievements.find((a) => a.id === "completionist")?.unlocked, true);
+    assert.strictEqual(afterThird.experience, 15 + 15 + 15 + 60 + 100);
+  });
+
+  test("DISCOVER_LORE, FIND_SECRET, RESET_GAME, and NaN validation", () => {
+    let state = createTestState();
+    state = gameReducer(state, { type: "DISCOVER_LORE", id: "lore_1" });
+    assert.strictEqual(state.loreFragments[0].discovered, true);
+    assert.strictEqual(state.experience, 10);
+
+    state = gameReducer(state, { type: "FIND_SECRET", secretId: "puzzle_lore_1" });
+    assert.deepStrictEqual(state.secretsFound, ["puzzle_lore_1"]);
+    assert.strictEqual(state.experience, 25);
+
+    const reset = gameReducer(state, { type: "RESET_GAME" });
+    assert.strictEqual(reset.gameStarted, false);
+    assert.strictEqual(reset.experience, 0);
+
+    assert.strictEqual(isValidGameState({ ...createTestState(), experience: Number.NaN }), false);
+  });
 });

@@ -11,6 +11,19 @@ interface SpawnSectionProps {
 export function SpawnSection({ isActive }: SpawnSectionProps) {
   const { state, visitArea, incrementClick, discoverLore } = useGame()
   const [showLoreModal, setShowLoreModal] = useState(false)
+  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; delay: number; duration: number }>>([])
+
+  useEffect(() => {
+    setParticles(
+      Array.from({ length: 20 }, (_unused, index) => ({
+        id: index,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        delay: Math.random() * 3,
+        duration: 2 + Math.random() * 2,
+      })),
+    )
+  }, [])
 
   useEffect(() => {
     if (state.gameStarted && isActive) {
@@ -41,15 +54,15 @@ export function SpawnSection({ isActive }: SpawnSectionProps) {
       />
 
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {Array.from({ length: 20 }).map((_unused, index) => (
+        {particles.map((particle) => (
           <div
-            key={index}
+            key={particle.id}
             className="absolute w-2 h-2 bg-accent/30 rounded-full animate-pulse"
             style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 3}s`,
-              animationDuration: `${2 + Math.random() * 2}s`,
+              left: `${particle.x}%`,
+              top: `${particle.y}%`,
+              animationDelay: `${particle.delay}s`,
+              animationDuration: `${particle.duration}s`,
             }}
           />
         ))}

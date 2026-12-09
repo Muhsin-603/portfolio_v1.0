@@ -7,7 +7,7 @@ export function GameStart() {
   const { state, startGame } = useGame()
   const [playerName, setPlayerName] = useState("")
   const [isStarting, setIsStarting] = useState(false)
-  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; size: number; delay: number }>>(
+  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; size: number; delay: number; duration: number }>>(
     [],
   )
 
@@ -18,6 +18,7 @@ export function GameStart() {
       y: Math.random() * 100,
       size: Math.random() * 4 + 1,
       delay: Math.random() * 5,
+      duration: 3 + Math.random() * 2,
     }))
     setParticles(newParticles)
   }, [])
@@ -47,7 +48,7 @@ export function GameStart() {
             width: particle.size,
             height: particle.size,
             animationDelay: `${particle.delay}s`,
-            animationDuration: `${3 + Math.random() * 2}s`,
+            animationDuration: `${particle.duration}s`,
           }}
         />
       ))}

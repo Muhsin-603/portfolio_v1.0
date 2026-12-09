@@ -230,7 +230,29 @@ function calculateLevel(experience: number): number {
   return Math.floor(experience / 100) + 1
 }
 
-export function gameReducer(state: GameState, action: GameAction): GameState {
+function withCompletionist(state: GameState): GameState {
+  const completionist = state.achievements.find((achievement) => achievement.id === "completionist")
+  if (!completionist || completionist.unlocked) return state
+
+  const allOthersUnlocked = state.achievements.every(
+    (achievement) => achievement.id === "completionist" || achievement.unlocked,
+  )
+  if (!allOthersUnlocked) return state
+
+  const achievements = state.achievements.map((achievement) =>
+    achievement.id === "completionist" ? { ...achievement, unlocked: true } : achievement,
+  )
+  const experience = state.experience + completionist.points
+  return {
+    ...state,
+    achievements,
+    totalPoints: state.totalPoints + completionist.points,
+    experience,
+    level: calculateLevel(experience),
+  }
+}
+
+function reduceGameAction(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case "START_GAME": {
       const newState = {
@@ -261,7 +283,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       let achievements = [...state.achievements]
       let addedPoints = 5
 
-      if (visitedAreas.length >= 5) {
+      if (visitedAreas.length >= 6) {
         achievements = achievements.map((achievement) =>
           achievement.id === "explorer" && !achievement.unlocked ? { ...achievement, unlocked: true } : achievement
         )
@@ -271,7 +293,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         }
       }
 
-      if (visitedAreas.length >= 5 && state.timeSpent > 0) {
+      if (visitedAreas.length >= 6 && state.timeSpent > 0) {
         const elapsed = (action.timestamp - state.timeSpent) / 1000
         if (elapsed < 60) {
           achievements = achievements.map((achievement) =>
@@ -352,21 +374,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         existingAchievement.id === action.id ? { ...existingAchievement, unlocked: true } : existingAchievement
       )
 
-      const unlockedCount = achievements.filter((existingAchievement) => existingAchievement.unlocked && existingAchievement.id !== "completionist").length
-      if (unlockedCount === achievements.length - 1) {
-        const finalAchievements = achievements.map((existingAchievement) =>
-          existingAchievement.id === "completionist" ? { ...existingAchievement, unlocked: true } : existingAchievement
-        )
-        const completionistPoints = finalAchievements.find((existingAchievement) => existingAchievement.id === "completionist")?.points || 0
-        return {
-          ...state,
-          achievements: finalAchievements,
-          totalPoints: state.totalPoints + achievement.points + completionistPoints,
-          experience: state.experience + achievement.points + completionistPoints,
-          level: calculateLevel(state.experience + achievement.points + completionistPoints),
-        }
-      }
-
       return {
         ...state,
         achievements,
@@ -429,7 +436,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           achievement.id === "puzzle_master" && !achievement.unlocked ? { ...achievement, unlocked: true } : achievement
         )
         const puzzleAchievement = achievements.find((achievement) => achievement.id === "puzzle_master")
-        if (puzzleAchievement?.unlocked) addedPoints += puzzleAchievement.points
+        if (puzzleAchievement?.unlocked && !state.achievements.find((achievement) => achievement.id === "puzzle_master")?.unlocked) {
+          addedPoints += puzzleAchievement.points
+        }
       }
 
       if (puzzlesSolved.length >= 3) {
@@ -489,18 +498,23 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   }
 }
 
+export function gameReducer(state: GameState, action: GameAction): GameState {
+  const nextState = reduceGameAction(state, action)
+  return nextState === state ? state : withCompletionist(nextState)
+}
+
 export function isValidGameState(loadedState: any): loadedState is GameState {
   if (!loadedState || typeof loadedState !== "object") {
     return false
   }
 
   const hasPlayerName = typeof loadedState.playerName === "string"
-  const hasLevel = typeof loadedState.level === "number"
-  const hasExperience = typeof loadedState.experience === "number"
-  const hasTotalPoints = typeof loadedState.totalPoints === "number"
+  const hasLevel = Number.isFinite(loadedState.level)
+  const hasExperience = Number.isFinite(loadedState.experience)
+  const hasTotalPoints = Number.isFinite(loadedState.totalPoints)
   const hasGameStarted = typeof loadedState.gameStarted === "boolean"
-  const hasClickCount = typeof loadedState.clickCount === "number"
-  const hasTimeSpent = typeof loadedState.timeSpent === "number"
+  const hasClickCount = Number.isFinite(loadedState.clickCount)
+  const hasTimeSpent = Number.isFinite(loadedState.timeSpent)
 
   if (
     !hasPlayerName ||

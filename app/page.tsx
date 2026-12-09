@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef, useMemo } from "react"
+import { useState, useEffect, useRef } from "react"
 import { GameStart } from "@/components/game-start"
 import { GameHUD } from "@/components/game-hud"
 import { GameNavigation } from "@/components/game-navigation"
@@ -24,6 +24,13 @@ function GameContent() {
   const [hideHud, setHideHud] = useState(false)
   const isHudHiddenRef = useRef(false)
   const lastScrollY = useRef(0)
+
+  useEffect(() => {
+    if (!state.gameStarted) {
+      setCurrentSection("spawn")
+      setShowMap(false)
+    }
+  }, [state.gameStarted])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -154,13 +161,6 @@ function GameContent() {
     }
   }
 
-  const spawnSection = useMemo(() => <SpawnSection isActive={currentSection === "spawn"} />, [currentSection === "spawn"])
-  const statsSection = useMemo(() => <StatsSection isActive={currentSection === "stats"} />, [currentSection === "stats"])
-  const inventorySection = useMemo(() => <InventorySection isActive={currentSection === "inventory"} />, [currentSection === "inventory"])
-  const journeySection = useMemo(() => <JourneySection isActive={currentSection === "journey"} />, [currentSection === "journey"])
-  const factionsSection = useMemo(() => <FactionsSection isActive={currentSection === "factions"} />, [currentSection === "factions"])
-  const puzzleSection = useMemo(() => <PuzzleRoom isActive={currentSection === "puzzle"} />, [currentSection === "puzzle"])
-
   return (
     <main className="bg-background min-h-screen">
       <GameStart />
@@ -191,22 +191,22 @@ function GameContent() {
 
           <div className="pt-28 md:pt-36 pb-0">
             <section id="spawn" className="scroll-mt-24 md:scroll-mt-32">
-              {spawnSection}
+              <SpawnSection isActive={currentSection === "spawn"} />
             </section>
             <section id="stats" className="scroll-mt-24 md:scroll-mt-32">
-              {statsSection}
+              <StatsSection isActive={currentSection === "stats"} />
             </section>
             <section id="inventory" className="scroll-mt-24 md:scroll-mt-32">
-              {inventorySection}
+              <InventorySection isActive={currentSection === "inventory"} />
             </section>
             <section id="journey" className="scroll-mt-24 md:scroll-mt-32">
-              {journeySection}
+              <JourneySection isActive={currentSection === "journey"} />
             </section>
             <section id="factions" className="scroll-mt-24 md:scroll-mt-32">
-              {factionsSection}
+              <FactionsSection isActive={currentSection === "factions"} />
             </section>
             <section id="puzzle" className="scroll-mt-24 md:scroll-mt-32">
-              {puzzleSection}
+              <PuzzleRoom isActive={currentSection === "puzzle"} />
             </section>
           </div>
           <Footer />
