@@ -6,6 +6,8 @@ This repository contains my **personal portfolio**, showcasing selected projects
 
 The portfolio reflects my focus on building interactive experiences that balance technical clarity, visual quality, and thoughtful system design.
 
+yes yes
+
 ---
 
 ## 🧑‍💻 About
