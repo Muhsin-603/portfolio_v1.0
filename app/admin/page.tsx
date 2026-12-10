@@ -22,6 +22,16 @@ interface EditableTrait {
   name: string
 }
 
+interface EditableStory {
+  id: string
+  title: string
+  genre: string
+  year: string
+  coverUrl: string
+  pdfUrl: string
+  summary: string
+}
+
 interface EditableProject {
   id: string
   title: string
@@ -115,6 +125,7 @@ export default function AdminPage() {
   const [charStatsList, setCharStatsList] = useState<EditableCharStat[]>([])
   const [skillsList, setSkillsList] = useState<EditableSkill[]>([])
   const [traitsList, setTraitsList] = useState<EditableTrait[]>([])
+  const [storiesList, setStoriesList] = useState<EditableStory[]>([])
 
   const [projectsList, setProjectsList] = useState<EditableProject[]>([])
   const [milestonesList, setMilestonesList] = useState<EditableMilestone[]>([])
@@ -165,6 +176,22 @@ export default function AdminPage() {
 
     setStatsPortraitUrl(asString(content.portraitUrl))
     setStatsBackstory(asString(content.backstory))
+
+    const rawStories = Array.isArray(content.stories) ? content.stories : []
+    setStoriesList(
+      rawStories.map((item, index) => {
+        const record = asRecord(item)
+        return {
+          id: asString(record.id, `story-${index + 1}`),
+          title: asString(record.title),
+          genre: asString(record.genre, "Short Story"),
+          year: asString(record.year),
+          coverUrl: asString(record.coverUrl),
+          pdfUrl: asString(record.pdfUrl),
+          summary: asString(record.summary),
+        }
+      }),
+    )
 
     const rawStats = Array.isArray(content.stats) ? content.stats : []
     setCharStatsList(
@@ -302,6 +329,25 @@ export default function AdminPage() {
         },
       }
     }
+    if (sectionId === "stories") {
+      return {
+        payload: {
+          ...base,
+          title: asString(base.title, label.trim() || "Stories"),
+          description: asString(base.description),
+          stories: storiesList.map((story, index) => ({
+            id: story.id.trim() || `story-${index + 1}`,
+            title: story.title,
+            genre: story.genre,
+            year: story.year,
+            coverUrl: story.coverUrl,
+            pdfUrl: story.pdfUrl,
+            summary: story.summary,
+          })),
+        },
+      }
+    }
+
     if (sectionId === "stats") {
       return {
         payload: {
@@ -1555,6 +1601,198 @@ export default function AdminPage() {
                       </div>
                     )}
 
+                    {selectedId === "stories" && (
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-xs text-foreground/70 mb-1">Section Title</label>
+                          <input
+                            type="text"
+                            value={asString(rawContentObject.title, label)}
+                            onChange={(event) =>
+                              setRawContentObject((prev) => ({ ...prev, title: event.target.value }))
+                            }
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs text-foreground/70 mb-1">Description</label>
+                          <textarea
+                            value={asString(rawContentObject.description)}
+                            onChange={(event) =>
+                              setRawContentObject((prev) => ({ ...prev, description: event.target.value }))
+                            }
+                            rows={2}
+                            className={inputClass}
+                          />
+                        </div>
+
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-foreground/80">Story Books</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setStoriesList((prev) => [
+                                ...prev,
+                                {
+                                  id: `story-${prev.length + 1}`,
+                                  title: "",
+                                  genre: "Short Story",
+                                  year: "",
+                                  coverUrl: "",
+                                  pdfUrl: "",
+                                  summary: "",
+                                },
+                              ])
+                            }
+                            className="text-xs px-2.5 py-1 border border-accent/50 rounded text-accent"
+                          >
+                            + Add Story
+                          </button>
+                        </div>
+
+                        {storiesList.map((story, index) => (
+                          <div key={index} className="border border-accent/25 rounded p-3 space-y-2.5 bg-background/20">
+                            <div className="grid sm:grid-cols-3 gap-2">
+                              <div>
+                                <label className="block text-[11px] text-foreground/60 mb-1">Title</label>
+                                <input
+                                  type="text"
+                                  value={story.title}
+                                  onChange={(event) =>
+                                    setStoriesList((prev) =>
+                                      prev.map((item, idx) => (idx === index ? { ...item, title: event.target.value } : item)),
+                                    )
+                                  }
+                                  className={smallInputClass}
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] text-foreground/60 mb-1">Genre</label>
+                                <input
+                                  type="text"
+                                  value={story.genre}
+                                  onChange={(event) =>
+                                    setStoriesList((prev) =>
+                                      prev.map((item, idx) => (idx === index ? { ...item, genre: event.target.value } : item)),
+                                    )
+                                  }
+                                  className={smallInputClass}
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] text-foreground/60 mb-1">Year</label>
+                                <input
+                                  type="text"
+                                  value={story.year}
+                                  onChange={(event) =>
+                                    setStoriesList((prev) =>
+                                      prev.map((item, idx) => (idx === index ? { ...item, year: event.target.value } : item)),
+                                    )
+                                  }
+                                  className={smallInputClass}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <label className="block text-[11px] text-foreground/60">Cover Image URL</label>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                  type="text"
+                                  value={story.coverUrl}
+                                  onChange={(event) =>
+                                    setStoriesList((prev) =>
+                                      prev.map((item, idx) => (idx === index ? { ...item, coverUrl: event.target.value } : item)),
+                                    )
+                                  }
+                                  className={`${smallInputClass} flex-1 min-w-45`}
+                                />
+                                <label className="px-2.5 py-1.5 border border-accent/50 rounded text-xs text-accent cursor-pointer hover:bg-accent/10">
+                                  Upload Cover
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={async (event) => {
+                                      const file = event.target.files?.[0]
+                                      event.target.value = ""
+                                      if (!file) return
+                                      const url = await uploadImageFile(file, "stories/covers")
+                                      if (url) {
+                                        setStoriesList((prev) =>
+                                          prev.map((item, idx) => (idx === index ? { ...item, coverUrl: url } : item)),
+                                        )
+                                      }
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <label className="block text-[11px] text-foreground/60">PDF File URL</label>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                  type="text"
+                                  value={story.pdfUrl}
+                                  onChange={(event) =>
+                                    setStoriesList((prev) =>
+                                      prev.map((item, idx) => (idx === index ? { ...item, pdfUrl: event.target.value } : item)),
+                                    )
+                                  }
+                                  placeholder="https://.../story.pdf"
+                                  className={`${smallInputClass} flex-1 min-w-45`}
+                                />
+                                <label className="px-2.5 py-1.5 border border-accent/50 rounded text-xs text-accent cursor-pointer hover:bg-accent/10">
+                                  Upload PDF
+                                  <input
+                                    type="file"
+                                    accept="application/pdf,.pdf"
+                                    className="hidden"
+                                    onChange={async (event) => {
+                                      const file = event.target.files?.[0]
+                                      event.target.value = ""
+                                      if (!file) return
+                                      const url = await uploadImageFile(file, "stories/pdfs")
+                                      if (url) {
+                                        setStoriesList((prev) =>
+                                          prev.map((item, idx) => (idx === index ? { ...item, pdfUrl: url } : item)),
+                                        )
+                                      }
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="block text-[11px] text-foreground/60 mb-1">Summary</label>
+                              <textarea
+                                value={story.summary}
+                                onChange={(event) =>
+                                  setStoriesList((prev) =>
+                                    prev.map((item, idx) => (idx === index ? { ...item, summary: event.target.value } : item)),
+                                  )
+                                }
+                                rows={2}
+                                className={smallInputClass}
+                              />
+                            </div>
+
+                            <div className="text-right">
+                              <button
+                                type="button"
+                                onClick={() => setStoriesList((prev) => prev.filter((_, idx) => idx !== index))}
+                                className="text-xs text-red-400 hover:underline"
+                              >
+                                Remove Story
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     {selectedId === "journey" && (
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
@@ -1905,7 +2143,7 @@ export default function AdminPage() {
                       </div>
                     )}
 
-                    {!["spawn", "stats", "inventory", "journey", "factions", "puzzle"].includes(selectedId) && (
+                    {!["spawn", "stats", "inventory", "stories", "journey", "factions", "puzzle"].includes(selectedId) && (
                       <div className="space-y-3">
                         <div>
                           <label className="block text-xs text-foreground/70 mb-1">Section Title</label>

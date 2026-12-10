@@ -12,6 +12,7 @@ import { InventorySection } from "@/components/inventory-section"
 import { JourneySection } from "@/components/journey-section"
 import { FactionsSection } from "@/components/factions-section"
 import { PuzzleRoom } from "@/components/puzzle-room"
+import { StorySection } from "@/components/story-section"
 import { WorldMap } from "@/components/world-map"
 import { useGame } from "@/lib/game-context"
 import { useLenis } from "lenis/react"
@@ -150,12 +151,12 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
     remoteSections.length > 0
       ? remoteSections
       : KNOWN_SECTION_IDS.map((id, index) => ({
-          id,
-          label: id,
-          content: {},
-          sort_order: index,
-          is_active: true,
-        }))
+        id,
+        label: id,
+        content: {},
+        sort_order: index,
+        is_active: true,
+      }))
 
   const extraSections = activeSections.filter(
     (section) => !(KNOWN_SECTION_IDS as readonly string[]).includes(section.id),
@@ -260,12 +261,12 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
                   {section.id === "spawn" && <SpawnSection isActive={isActive} data={section.content} />}
                   {section.id === "stats" && <StatsSection isActive={isActive} data={section.content} />}
                   {section.id === "inventory" && <InventorySection isActive={isActive} data={section.content} />}
+                  {section.id === "stories" && <StorySection section={section} />}
                   {section.id === "journey" && <JourneySection isActive={isActive} data={section.content} />}
                   {section.id === "factions" && <FactionsSection isActive={isActive} data={section.content} />}
                   {section.id === "puzzle" && <PuzzleRoom isActive={isActive} data={section.content} />}
-                  {!(KNOWN_SECTION_IDS as readonly string[]).includes(section.id) && (
-                    <GenericSection section={section} />
-                  )}
+                  {!(KNOWN_SECTION_IDS as readonly string[]).includes(section.id) &&
+                    section.id !== "stories" && <GenericSection section={section} />}
                 </section>
               )
             })}
