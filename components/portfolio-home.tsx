@@ -53,7 +53,7 @@ function GenericSection({ section }: { section: PortfolioSection }) {
 }
 
 export function GameContent({ initialSections }: { initialSections: PortfolioSection[] }) {
-  const { state, incrementClick } = useGame()
+  const { state, incrementClick, visitArea } = useGame()
   const lenis = useLenis()
   const [currentSection, setCurrentSection] = useState("spawn")
   const [showMap, setShowMap] = useState(false)
@@ -184,6 +184,7 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           setCurrentSection(entry.target.id)
+          visitArea(entry.target.id)
         }
       })
     }
@@ -209,6 +210,7 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
 
   const handleNavigate = (section: string) => {
     incrementClick()
+    visitArea(section)
     setCurrentSection(section)
     setShowMap(false)
     isNavigatingRef.current = true
