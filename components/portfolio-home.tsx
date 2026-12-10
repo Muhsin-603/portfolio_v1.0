@@ -61,6 +61,8 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
   const [remoteSections, setRemoteSections] = useState<PortfolioSection[]>(initialSections)
   const isHudHiddenRef = useRef(false)
   const lastScrollY = useRef(0)
+  const isNavigatingRef = useRef(false)
+  const navTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
     setRemoteSections(initialSections)
@@ -178,6 +180,7 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
     }
 
     const observerCallback = (entries: IntersectionObserverEntry[]) => {
+      if (isNavigatingRef.current) return
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           setCurrentSection(entry.target.id)
@@ -208,10 +211,21 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
     incrementClick()
     setCurrentSection(section)
     setShowMap(false)
+    isNavigatingRef.current = true
+    if (navTimerRef.current) window.clearTimeout(navTimerRef.current)
+    navTimerRef.current = window.setTimeout(() => {
+      isNavigatingRef.current = false
+    }, 900)
 
     if (lenis) {
       lenis.start()
-      lenis.scrollTo(`#${section}`, { offset: -80 })
+      lenis.scrollTo(`#${section}`, {
+        offset: -80,
+        onComplete: () => {
+          isNavigatingRef.current = false
+          if (navTimerRef.current) window.clearTimeout(navTimerRef.current)
+        },
+      })
     } else {
       const element = document.getElementById(section)
       if (element) {

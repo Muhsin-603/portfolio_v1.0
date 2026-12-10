@@ -76,6 +76,17 @@ const locations: MapLocation[] = [
     size: "medium",
     type: "main",
   },
+  {
+  id: "stories",
+  name: "Story Library",
+  navigationName: "Stories",
+  description: "Read interactive flipbooks",
+  x: 50,
+  y: 55,
+  size: "medium",
+  type: "main",
+},
+
 ]
 
 const floatingLorePositions = [

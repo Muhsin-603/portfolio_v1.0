@@ -132,15 +132,15 @@ export function StorySection({ section }: { section?: PortfolioSection }) {
               key={book.id}
               type="button"
               onClick={() => setActiveBook(book)}
-              className="text-left bg-secondary/70 border border-accent/30 rounded-lg p-4 hover:border-accent hover:bg-secondary/90 transition-colors duration-200 flex flex-col justify-between gap-3"
+              className="group text-left bg-secondary/70 border border-accent/30 rounded-lg p-3 sm:p-4 hover:border-accent hover:bg-secondary/90 transition-colors duration-200 flex flex-col justify-between gap-2 sm:gap-3"
             >
-              <div className="space-y-3">
-                <div className="w-full aspect-3/4 rounded bg-background/40 border border-accent/20 overflow-hidden flex items-center justify-center">
+              <div className="space-y-2 sm:space-y-3">
+                <div className="w-full max-h-52 sm:max-h-none aspect-[4/5] sm:aspect-3/4 rounded bg-background/40 border border-accent/20 overflow-hidden flex items-center justify-center">
                   {book.coverUrl ? (
                     <img
                       src={book.coverUrl}
                       alt={book.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover scale-105 group-hover:scale-110 transition-transform duration-300"
                     />
                   ) : (
                     <span className="text-xs text-foreground/40 font-mono px-3 text-center">
@@ -154,13 +154,13 @@ export function StorySection({ section }: { section?: PortfolioSection }) {
                   <span>{book.year}</span>
                 </div>
 
-                <h3 className="text-base font-bold text-foreground">{book.title}</h3>
+                <h3 className="text-sm sm:text-base font-bold text-foreground">{book.title}</h3>
                 {book.summary && (
                   <p className="text-xs text-foreground/70 line-clamp-2 leading-relaxed">{book.summary}</p>
                 )}
               </div>
 
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-accent pt-1">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-accent pt-0.5 sm:pt-1">
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Open Flipbook</span>
               </div>
@@ -205,8 +205,9 @@ export function StorySection({ section }: { section?: PortfolioSection }) {
             )}
 
             {!loadingPdf && !pdfError && pages.length > 0 && (() => {
-              const pageWidth = 440
-              const pageHeight = 600
+              const isMobile = typeof window !== "undefined" && window.innerWidth < 768
+              const pageWidth = isMobile ? 260 : 440
+              const pageHeight = isMobile ? 360 : 600
               const isClosedCover = pageIndex === 0
 
               return (
@@ -215,8 +216,8 @@ export function StorySection({ section }: { section?: PortfolioSection }) {
                     <div
                       className="transition-transform duration-300 ease-out"
                       style={{
-                        width: pageWidth * 2,
-                        transform: isClosedCover ? `translateX(-${Math.round(pageWidth * 0.45)}px)` : "translateX(0px)",
+                        width: isMobile ? pageWidth : pageWidth * 2,
+                        transform: !isMobile && isClosedCover ? `translateX(-${Math.round(pageWidth * 0.35)}px)` : "translateX(0px)",
                       }}
                     >
                       {/* @ts-expect-error react-pageflip props */}
@@ -225,7 +226,7 @@ export function StorySection({ section }: { section?: PortfolioSection }) {
                         width={pageWidth}
                         height={pageHeight}
                         size="fixed"
-                        showCover={true}
+                        showCover={!isMobile}
                         useMouseEvents={false}
                         flippingTime={650}
                         onFlip={(event: { data: number }) => setPageIndex(event.data)}
