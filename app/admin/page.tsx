@@ -1300,6 +1300,22 @@ export default function AdminPage() {
                         {projectsList.map((project, index) => (
                           <div key={index} className="border border-accent/25 rounded p-3 space-y-2.5 bg-background/20">
                             <div className="grid sm:grid-cols-3 gap-2">
+                              <div>
+                                <label className="block text-[11px] text-foreground/60 mb-1">Title</label>
+                                <input
+                                  type="text"
+                                  value={project.title}
+                                  onChange={(event) =>
+                                    setProjectsList((prev) =>
+                                      prev.map((item, itemIndex) =>
+                                        itemIndex === index ? { ...item, title: event.target.value } : item,
+                                      ),
+                                    )
+                                  }
+                                  placeholder="e.g. Simple Snake Game"
+                                  className={smallInputClass}
+                                />
+                              </div>
                               <div className="sm:col-span-2 space-y-1.5">
                                 <label className="block text-[11px] text-foreground/60">Image URL</label>
                                 <div className="flex flex-wrap items-center gap-2">
@@ -1443,21 +1459,6 @@ export default function AdminPage() {
                                     setProjectsList((prev) =>
                                       prev.map((item, itemIndex) =>
                                         itemIndex === index ? { ...item, xpReward: event.target.value } : item,
-                                      ),
-                                    )
-                                  }
-                                  className={smallInputClass}
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-[11px] text-foreground/60 mb-1">Image URL</label>
-                                <input
-                                  type="text"
-                                  value={project.image}
-                                  onChange={(event) =>
-                                    setProjectsList((prev) =>
-                                      prev.map((item, itemIndex) =>
-                                        itemIndex === index ? { ...item, image: event.target.value } : item,
                                       ),
                                     )
                                   }
