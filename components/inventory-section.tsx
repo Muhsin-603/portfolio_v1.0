@@ -110,7 +110,7 @@ export function InventorySection({ isActive, data }: InventorySectionProps) {
               className={`text-left p-4 border-2 ${rarityColors[safeRarity]} ${rarityBackgrounds[safeRarity]} 
                 hover:scale-105 transition-all duration-300 relative group`}
             >
-              <div className="absolute top-2 right-2">
+              <div className="flex justify-end mb-2">
                 <span className={`text-xs font-bold tracking-widest ${rarityColors[safeRarity]}`}>
                   {safeRarity.toUpperCase()}
                 </span>
