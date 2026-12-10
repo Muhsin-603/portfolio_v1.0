@@ -4,30 +4,63 @@ import React, { useState } from "react"
 import { Linkedin, Instagram, Github, Mail, Send, Check } from "lucide-react"
 
 export function Footer() {
+  const [senderName, setSenderName] = useState("")
   const [emailAddress, setEmailAddress] = useState("")
+  const [messageText, setMessageText] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setErrorMessage("")
 
-    if (!emailAddress) {
-      setErrorMessage("Please enter an email address.")
+    const trimmedName = senderName.trim()
+    const trimmedEmail = emailAddress.trim()
+    const trimmedMessage = messageText.trim()
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+      setErrorMessage("Please enter your name, email address, and message.")
       return
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(emailAddress)) {
+    if (!emailRegex.test(trimmedEmail)) {
       setErrorMessage("Please enter a valid email address.")
       return
     }
 
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=muhsinpootheri@gmail.com&su=Inquiry%20from%20Portfolio&body=Hello,%20please%20get%20in%20touch%20with%20me%20regarding%20a%20project.%20My%20email%20is%20${encodeURIComponent(emailAddress)}.`
-    window.open(gmailUrl, "_blank", "noopener,noreferrer")
+    setIsSubmitting(true)
 
-    setIsSubmitted(true)
-    setEmailAddress("")
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          message: trimmedMessage,
+        }),
+      })
+
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        setErrorMessage(typeof data?.error === "string" ? data.error : "Unable to send your message.")
+        return
+      }
+
+      setIsSubmitted(true)
+      setSenderName("")
+      setEmailAddress("")
+      setMessageText("")
+    } catch {
+      setErrorMessage("Network error while sending your message. Please try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -40,31 +73,58 @@ export function Footer() {
               HIRE ME
             </h3>
             <p className="text-foreground/70 text-sm leading-relaxed mb-6">
-              Whether you need a developer to write clean, performant logic, design interactive systems, or build state-of-the-art web platforms, I am ready to join your team. Enter your email address below to get in touch.
+              Whether you need a developer to write clean, performant logic, design interactive systems, or build state-of-the-art web platforms, I am ready to join your team. Send a message below and I will get back to you.
             </p>
             {isSubmitted ? (
-              <div className="flex items-center gap-3 bg-accent/10 border border-accent/30 rounded p-4 text-accent text-sm animate-pulse">
-                <Check className="w-5 h-5" />
-                <span>Thank you Your email was submitted successfully. I will get in touch with you soon.</span>
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 bg-accent/10 border border-accent/30 rounded p-4 text-accent text-sm">
+                  <Check className="w-5 h-5 shrink-0" />
+                  <span>Thank you! Your message has been saved and an automated confirmation email was sent.</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsSubmitted(false)}
+                  className="text-xs text-accent hover:underline"
+                >
+                  Send another message
+                </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-3">
                 <div className="flex flex-col sm:flex-row gap-3">
                   <input
+                    type="text"
+                    value={senderName}
+                    onChange={(event) => setSenderName(event.target.value)}
+                    placeholder="Your name"
+                    disabled={isSubmitting}
+                    className="flex-1 bg-background/50 border border-foreground/20 rounded px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-accent transition-colors disabled:opacity-60"
+                  />
+                  <input
                     type="email"
                     value={emailAddress}
                     onChange={(event) => setEmailAddress(event.target.value)}
-                    placeholder="Enter your email address"
-                    className="flex-1 bg-background/50 border border-foreground/20 rounded px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-accent transition-colors"
+                    placeholder="Your email address"
+                    disabled={isSubmitting}
+                    className="flex-1 bg-background/50 border border-foreground/20 rounded px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-accent transition-colors disabled:opacity-60"
                   />
-                  <button
-                    type="submit"
-                    className="bg-accent border border-foreground/20 text-secondary font-bold px-5 py-2.5 rounded flex items-center justify-center gap-2 hover:scale-105 hover-glow transition-all duration-300 whitespace-nowrap"
-                  >
-                    <Send className="w-4 h-4" />
-                    <span>Send Email</span>
-                  </button>
                 </div>
+                <textarea
+                  value={messageText}
+                  onChange={(event) => setMessageText(event.target.value)}
+                  placeholder="Write your message..."
+                  rows={3}
+                  disabled={isSubmitting}
+                  className="w-full bg-background/50 border border-foreground/20 rounded px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-accent transition-colors disabled:opacity-60 resize-y"
+                />
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="bg-accent border border-foreground/20 text-secondary font-bold px-5 py-2.5 rounded flex items-center justify-center gap-2 hover:scale-[1.02] hover-glow transition-all duration-300 whitespace-nowrap disabled:opacity-60 disabled:hover:scale-100"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>{isSubmitting ? "Sending..." : "Send Message"}</span>
+                </button>
                 {errorMessage && <p className="text-red-400 text-xs mt-1">{errorMessage}</p>}
               </form>
             )}
