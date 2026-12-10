@@ -140,7 +140,7 @@ export function StorySection({ section }: { section?: PortfolioSection }) {
                     <img
                       src={book.coverUrl}
                       alt={book.title}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
                     <span className="text-xs text-foreground/40 font-mono px-3 text-center">
