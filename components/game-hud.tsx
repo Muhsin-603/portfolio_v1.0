@@ -105,7 +105,7 @@ export function GameHUD({ isHidden }: GameHUDProps) {
               ×
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto p-4">
+          <div data-lenis-prevent className="flex-1 overflow-y-auto p-4">
             {state.achievements.map((achievement) => (
               <div
                 key={achievement.id}

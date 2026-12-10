@@ -37,7 +37,7 @@ export function GameStart() {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] bg-secondary overflow-y-auto flex items-center justify-center p-4">
+    <div data-lenis-prevent className="fixed inset-0 z-[100] bg-secondary overflow-y-auto flex items-center justify-center p-4">
       {particles.map((particle) => (
         <div
           key={particle.id}

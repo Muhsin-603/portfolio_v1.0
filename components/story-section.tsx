@@ -172,6 +172,7 @@ export function StorySection({ section }: { section?: PortfolioSection }) {
       {/* Flipbook reader overlay */}
       {activeBook && (
         <div
+          data-lenis-prevent
           onClick={() => setActiveBook(null)}
           className="fixed inset-0 z-50 bg-secondary/95 backdrop-blur-sm flex flex-col items-center justify-center p-4 overflow-y-auto"
         >

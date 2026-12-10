@@ -81,7 +81,7 @@ export function FactionsSection({ isActive, data }: FactionsSectionProps) {
                 </span>
               </div>
 
-              <p className="text-foreground/75 text-sm leading-relaxed mb-6 h-20 overflow-y-auto">
+              <p data-lenis-prevent className="text-foreground/75 text-sm leading-relaxed mb-6 h-20 overflow-y-auto">
                 {faction.description}
               </p>
 

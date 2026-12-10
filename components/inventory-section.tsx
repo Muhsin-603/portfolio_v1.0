@@ -168,6 +168,7 @@ export function InventorySection({ isActive, data }: InventorySectionProps) {
 
         return (
           <div
+            data-lenis-prevent
             onClick={() => setSelectedProject(null)}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/90 overflow-y-auto"
           >
@@ -175,28 +176,29 @@ export function InventorySection({ isActive, data }: InventorySectionProps) {
               onClick={(event) => event.stopPropagation()}
               className={`max-w-2xl w-full max-h-[90vh] overflow-y-auto border-2 ${rarityColors[safeRarity]} ${rarityBackgrounds[safeRarity]} p-6 relative my-auto`}
             >
-              <button
-                onClick={() => setSelectedProject(null)}
-                aria-label="Close project details"
-                className="absolute top-3 right-3 z-50 w-8 h-8 rounded-full border-2 border-accent bg-secondary flex items-center justify-center hover:bg-accent hover:text-secondary hover:scale-110 transition-all duration-300 shadow-md shadow-accent/30 text-accent font-bold"
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex justify-between items-center mb-4 gap-3">
                 <div className={`text-xs font-bold ${rarityColors[safeRarity]} tracking-wider`}>
                   {safeRarity.toUpperCase()} ITEM
                 </div>
-                <div
-                  className={`text-xs font-mono font-bold px-2 py-0.5 border ${
-                    state.projectsInteracted.includes(selectedProject.id)
-                      ? "border-green-500/30 text-green-400 bg-green-500/5"
-                      : "border-accent/30 text-accent bg-accent/5"
-                  }`}
-                >
-                  {state.projectsInteracted.includes(selectedProject.id)
-                    ? "✓ XP CLAIMED"
-                    : `+${selectedProject.xpReward} XP`}
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`text-xs font-mono font-bold px-2 py-0.5 border ${
+                      state.projectsInteracted.includes(selectedProject.id)
+                        ? "border-green-500/30 text-green-400 bg-green-500/5"
+                        : "border-accent/30 text-accent bg-accent/5"
+                    }`}
+                  >
+                    {state.projectsInteracted.includes(selectedProject.id)
+                      ? "✓ XP CLAIMED"
+                      : `+${selectedProject.xpReward} XP`}
+                  </div>
+                  <button
+                    onClick={() => setSelectedProject(null)}
+                    aria-label="Close project details"
+                    className="w-8 h-8 rounded-full border-2 border-accent bg-secondary flex items-center justify-center hover:bg-accent hover:text-secondary hover:scale-110 transition-all duration-300 shadow-md shadow-accent/30 text-accent font-bold shrink-0"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
 
