@@ -133,9 +133,12 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
       const delta = currentScrollY - lastScrollY.current
       let nextHideHud = isHudHiddenRef.current
 
-      if (currentScrollY <= 20) {
+      if (currentScrollY <= 40) {
         nextHideHud = false
         lastScrollY.current = currentScrollY
+        if (!isNavigatingRef.current) {
+          setCurrentSection((prev) => (prev === "spawn" ? prev : "spawn"))
+        }
       } else if (delta > 8 && currentScrollY > 100) {
         nextHideHud = true
         lastScrollY.current = currentScrollY
@@ -178,18 +181,31 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
         : [...KNOWN_SECTION_IDS]
     const observerOptions = {
       root: null,
-      rootMargin: "-40% 0px -40% 0px",
+      rootMargin: "-30% 0px -50% 0px",
       threshold: 0,
     }
 
+    const intersecting = new Set<string>()
     const observerCallback = (entries: IntersectionObserverEntry[]) => {
-      if (isNavigatingRef.current) return
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          setCurrentSection(entry.target.id)
-          visitArea(entry.target.id)
+          intersecting.add(entry.target.id)
+        } else {
+          intersecting.delete(entry.target.id)
         }
       })
+
+      if (isNavigatingRef.current) return
+      if (window.scrollY <= 40) {
+        setCurrentSection("spawn")
+        return
+      }
+
+      const activeId = sections.find((id) => intersecting.has(id))
+      if (activeId) {
+        setCurrentSection(activeId)
+        visitArea(activeId)
+      }
     }
 
     const observer = new IntersectionObserver(observerCallback, observerOptions)
