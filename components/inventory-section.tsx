@@ -97,7 +97,7 @@ export function InventorySection({ isActive, data }: InventorySectionProps) {
         ))}
       </div>
 
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="max-w-6xl mx-auto flex flex-wrap justify-center gap-4">
         {filteredProjects.map((project) => {
           const safeRarity = Object.prototype.hasOwnProperty.call(rarityColors, project.rarity)
             ? project.rarity
@@ -107,7 +107,7 @@ export function InventorySection({ isActive, data }: InventorySectionProps) {
             <button
               key={project.id}
               onClick={() => handleProjectClick(project)}
-              className={`text-left p-4 border-2 ${rarityColors[safeRarity]} ${rarityBackgrounds[safeRarity]} 
+              className={`w-full md:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)] text-left p-4 border-2 ${rarityColors[safeRarity]} ${rarityBackgrounds[safeRarity]} 
                 hover:scale-105 transition-all duration-300 relative group`}
             >
               <div className="flex justify-end mb-2">
@@ -150,14 +150,6 @@ export function InventorySection({ isActive, data }: InventorySectionProps) {
           )
         })}
 
-        {Array.from({ length: Math.max(0, 4 - filteredProjects.length) }).map((_unused, index) => (
-          <div key={`empty-${index}`} className="p-4 border border-dashed border-accent/20 opacity-30">
-            <div className="w-full aspect-video bg-secondary/30 mb-3 flex items-center justify-center">
-              <span className="text-foreground/20 text-2xl">+</span>
-            </div>
-            <p className="text-foreground/30 text-xs text-center">Empty Slot</p>
-          </div>
-        ))}
       </div>
 
       {selectedProject && (() => {

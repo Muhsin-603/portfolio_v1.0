@@ -37,9 +37,9 @@ function GenericSection({ section }: { section: PortfolioSection }) {
         </div>
         {description && <p className="text-center text-foreground/70 text-sm mb-8 max-w-2xl mx-auto">{description}</p>}
         {items.length > 0 && (
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="flex flex-wrap justify-center gap-4">
             {items.map((item, index) => (
-              <div key={index} className="bg-secondary/50 border border-accent/30 p-5 rounded-lg">
+              <div key={index} className="w-full md:w-[calc(50%-0.5rem)] bg-secondary/50 border border-accent/30 p-5 rounded-lg">
                 <pre className="text-foreground/80 text-xs whitespace-pre-wrap font-sans">
                   {typeof item === "string" ? item : JSON.stringify(item, null, 2)}
                 </pre>

@@ -48,7 +48,7 @@ export function FactionsSection({ isActive, data }: FactionsSectionProps) {
         <p className="text-center text-foreground/60 text-sm">Alignments, reputations, and guild contributions</p>
       </div>
 
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="max-w-6xl mx-auto flex flex-wrap justify-center gap-6">
         {factions.map((faction) => {
           const safeStanding = Number.isFinite(faction.standing)
             ? Math.min(100, Math.max(0, faction.standing))
@@ -61,7 +61,7 @@ export function FactionsSection({ isActive, data }: FactionsSectionProps) {
           return (
             <div
               key={faction.id}
-              className={`p-6 border-2 ${safeColor} relative hover:scale-102 transition-transform duration-300 flex flex-col`}
+              className={`w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] p-6 border-2 ${safeColor} relative hover:scale-102 transition-transform duration-300 flex flex-col`}
             >
               <div className="flex justify-between items-start mb-4">
                 <div>

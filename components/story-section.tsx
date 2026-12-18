@@ -126,13 +126,13 @@ export function StorySection({ section }: { section?: PortfolioSection }) {
         <p className="text-center text-foreground/70 text-sm mb-10 max-w-2xl mx-auto">{subtitle}</p>
 
         {/* Library shelf grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="flex flex-wrap justify-center gap-6">
           {books.map((book) => (
             <button
               key={book.id}
               type="button"
               onClick={() => setActiveBook(book)}
-              className="group text-left bg-secondary/70 border border-accent/30 rounded-lg p-3 sm:p-4 hover:border-accent hover:bg-secondary/90 transition-colors duration-200 flex flex-col justify-between gap-2 sm:gap-3"
+              className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)] group text-left bg-secondary/70 border border-accent/30 rounded-lg p-3 sm:p-4 hover:border-accent hover:bg-secondary/90 transition-colors duration-200 flex flex-col justify-between gap-2 sm:gap-3"
             >
               <div className="space-y-2 sm:space-y-3">
                 <div className="w-full max-h-52 sm:max-h-none aspect-[4/5] sm:aspect-3/4 rounded bg-background/40 border border-accent/20 overflow-hidden flex items-center justify-center">
