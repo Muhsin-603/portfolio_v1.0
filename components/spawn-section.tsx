@@ -182,23 +182,18 @@ interface SpawnSectionProps {
 const GRID_SIZE = 6
 const TILE_INDICES = Array.from({ length: GRID_SIZE * GRID_SIZE }, (_unused, index) => index)
 
-// Asymmetric stepped silhouette on a clean 6x6 grid:
-// Inner 4x4 (rows 1..4, cols 1..4) is always active and settles to the default 128x128 portrait.
-// Outer ring cells are selectively enabled to break the rigid square without scrambling tiles.
-const ACTIVE_OUTER_TILES = new Set([
-  2, 3,       // top edge
-  6, 11,      // row 1 left & right
-  17,         // row 2 right
-  18,         // row 3 left
-  24, 29,     // row 4 left & right
-  32, 34,     // bottom edge
-])
+// Multiple asymmetric outer-ring silhouettes that morph on each portrait cycle
+const OUTER_SHAPES: ReadonlyArray<ReadonlySet<number>> = [
+  new Set([2, 3, 6, 11, 17, 18, 24, 29, 32, 34]),
+  new Set([1, 4, 11, 12, 23, 24, 29, 31, 33]),
+  new Set([2, 5, 6, 12, 17, 29, 30, 32, 33]),
+  new Set([1, 3, 11, 18, 23, 24, 31, 34, 35]),
+]
 
-const ACTIVE_TILES = TILE_INDICES.filter((index) => {
+const INNER_TILES = TILE_INDICES.filter((index) => {
   const row = Math.floor(index / GRID_SIZE)
   const col = index % GRID_SIZE
-  const isInner = row >= 1 && row <= 4 && col >= 1 && col <= 4
-  return isInner || ACTIVE_OUTER_TILES.has(index)
+  return row >= 1 && row <= 4 && col >= 1 && col <= 4
 })
 
 interface TileFlipState {
@@ -249,11 +244,13 @@ interface CollageTileProps {
   row: number
   col: number
   isInner: boolean
+  isActive: boolean
   frontSrc: string
   backSrc: string
   primaryUrl: string
   secondaryUrl: string
   isFlipped: boolean
+  delayMs: number
   onHoverTile: (index: number) => void
 }
 
@@ -262,30 +259,34 @@ const CollageTile = memo(function CollageTile({
   row,
   col,
   isInner,
+  isActive,
   frontSrc,
   backSrc,
   primaryUrl,
   secondaryUrl,
   isFlipped,
+  delayMs,
   onHoverTile,
 }: CollageTileProps) {
   return (
     <div
-      onMouseEnter={() => onHoverTile(index)}
+      onMouseEnter={() => isActive && onHoverTile(index)}
       style={{
         perspective: "600px",
         opacity: isInner
           ? "calc(max(0, 1 - max(0, (var(--p) - 0.5) * 2)))"
           : "calc(max(0, 1 - var(--p) * 1.4))",
       }}
-      className="relative w-full h-full"
+      className={`relative w-full h-full ${isActive ? "" : "pointer-events-none"}`}
     >
       <div
         style={{
           transformStyle: "preserve-3d",
-          transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg) translateZ(0)",
+          transform: `${isFlipped ? "rotateY(180deg)" : "rotateY(0deg)"} scale(${isActive ? 1 : 0.55})`,
+          opacity: isActive ? 1 : 0,
+          transitionDelay: `${delayMs}ms`,
         }}
-        className="relative w-full h-full transition-transform duration-500 ease-out"
+        className="relative w-full h-full transition-[transform,opacity] duration-500 ease-out"
       >
         <div
           style={{ backfaceVisibility: "hidden" }}
@@ -344,7 +345,15 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
   )
   const { state, visitArea, incrementClick, discoverLore } = useGame()
   const [showLoreModal, setShowLoreModal] = useState(false)
-  const [tileStates, setTileStates] = useState<Record<number, TileFlipState>>({})
+  const [cycle, setCycle] = useState<TileFlipState>({
+    frontIdx: 0,
+    backIdx: 1,
+    flipped: false,
+  })
+  const [shapeIdx, setShapeIdx] = useState(0)
+  const shapeIdxRef = useRef(0)
+  const [peekTiles, setPeekTiles] = useState<Record<number, boolean>>({})
+  const peekTimersRef = useRef<Record<number, number>>({})
   const isInteractiveRef = useRef(true)
   const lastScrollTimeRef = useRef(0)
   const lastHoverRef = useRef<Record<number, number>>({})
@@ -421,55 +430,71 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
 
   const photoCount = collagePhotos.length
 
-  const flipTileToRandom = useCallback((index: number, fromHover = false) => {
-    if (!isInteractiveRef.current || photoCount === 0) return
+  const triggerTilePeek = useCallback((index: number, fromHover = false) => {
+    if (!isInteractiveRef.current || photoCount <= 1) return
     if (fromHover) {
       const now = Date.now()
       if (now - (lastHoverRef.current[index] ?? 0) < 350) return
       lastHoverRef.current[index] = now
     }
 
-    setTileStates((prev) => {
-      const current = prev[index] ?? {
-        frontIdx: 0,
-        backIdx: photoCount > 1 ? 1 : 0,
-        flipped: false,
-      }
-      const visibleIdx = current.flipped ? current.backIdx : current.frontIdx
-      let nextIdx = visibleIdx
-      if (photoCount > 1) {
-        const offset = 1 + Math.floor(Math.random() * (photoCount - 1))
-        nextIdx = (visibleIdx + offset) % photoCount
-      }
-      const nextFlipped = !current.flipped
-      return {
-        ...prev,
-        [index]: {
-          frontIdx: nextFlipped ? current.frontIdx : nextIdx,
-          backIdx: nextFlipped ? nextIdx : current.backIdx,
-          flipped: nextFlipped,
-        },
-      }
-    })
+    setPeekTiles((prev) => ({ ...prev, [index]: true }))
+    if (peekTimersRef.current[index]) {
+      window.clearTimeout(peekTimersRef.current[index])
+    }
+    peekTimersRef.current[index] = window.setTimeout(() => {
+      setPeekTiles((prev) => ({ ...prev, [index]: false }))
+    }, 900)
   }, [photoCount])
 
   const handleTileHover = useCallback(
     (index: number) => {
-      flipTileToRandom(index, true)
+      triggerTilePeek(index, true)
     },
-    [flipTileToRandom],
+    [triggerTilePeek],
   )
 
   useEffect(() => {
     if (photoCount <= 1) return
-    const intervalId = window.setInterval(() => {
+
+    // Whole-portrait staggered flip cycle every 4s
+    const cycleId = window.setInterval(() => {
       if (!isInteractiveRef.current) return
       if (Date.now() - lastScrollTimeRef.current < 250) return
-      const randomTile = ACTIVE_TILES[Math.floor(Math.random() * ACTIVE_TILES.length)]
-      flipTileToRandom(randomTile)
-    }, 650)
-    return () => window.clearInterval(intervalId)
-  }, [photoCount, flipTileToRandom])
+
+      setPeekTiles({})
+      setShapeIdx((prev) => {
+        const next = (prev + 1) % OUTER_SHAPES.length
+        shapeIdxRef.current = next
+        return next
+      })
+      setCycle((prev) => {
+        const visibleIdx = prev.flipped ? prev.backIdx : prev.frontIdx
+        const nextIdx = (visibleIdx + 1) % photoCount
+        const nextFlipped = !prev.flipped
+        return {
+          frontIdx: nextFlipped ? prev.frontIdx : nextIdx,
+          backIdx: nextFlipped ? nextIdx : prev.backIdx,
+          flipped: nextFlipped,
+        }
+      })
+    }, 4000)
+
+    // Subtle single-tile turn while one portrait is visible
+    const peekId = window.setInterval(() => {
+      if (!isInteractiveRef.current) return
+      if (Date.now() - lastScrollTimeRef.current < 250) return
+      const activePool = [...INNER_TILES, ...OUTER_SHAPES[shapeIdxRef.current]]
+      const randomTile = activePool[Math.floor(Math.random() * activePool.length)]
+      triggerTilePeek(randomTile)
+    }, 2000)
+
+    return () => {
+      window.clearInterval(cycleId)
+      window.clearInterval(peekId)
+      Object.values(peekTimersRef.current).forEach((timerId) => window.clearTimeout(timerId))
+    }
+  }, [photoCount, triggerTilePeek])
 
   const initialStageStyle = {
     "--p": 0,
@@ -542,20 +567,17 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
                   const row = Math.floor(index / GRID_SIZE)
                   const col = index % GRID_SIZE
                   const isInner = row >= 1 && row <= 4 && col >= 1 && col <= 4
-                  const isActiveOuter = !isInner && ACTIVE_OUTER_TILES.has(index)
+                  const isActive = isInner || OUTER_SHAPES[shapeIdx].has(index)
+                  const isCorner = (row === 0 || row === 5) && (col === 0 || col === 5)
 
-                  if (!isInner && !isActiveOuter) {
+                  if (isCorner && !OUTER_SHAPES.some((shape) => shape.has(index))) {
                     return <div key={index} className="w-full h-full pointer-events-none" />
                   }
 
-                  const tile = tileStates[index] ?? {
-                    frontIdx: 0,
-                    backIdx: photoCount > 1 ? 1 : 0,
-                    flipped: false,
-                  }
-                  const frontSrc = collagePhotos[tile.frontIdx % photoCount] ?? portraitUrl
-                  const backSrc = collagePhotos[tile.backIdx % photoCount] ?? portraitUrl2
-                  const isFlipped = tile.flipped
+                  const frontSrc = collagePhotos[cycle.frontIdx % photoCount] ?? portraitUrl
+                  const backSrc = collagePhotos[(photoCount > 1 ? cycle.backIdx : cycle.frontIdx) % photoCount] ?? portraitUrl2
+                  const isPeeking = Boolean(peekTiles[index])
+                  const isFlipped = isPeeking ? !cycle.flipped : cycle.flipped
 
                   return (
                     <CollageTile
@@ -564,11 +586,13 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
                       row={row}
                       col={col}
                       isInner={isInner}
+                      isActive={isActive}
                       frontSrc={frontSrc}
                       backSrc={backSrc}
                       primaryUrl={portraitUrl}
                       secondaryUrl={portraitUrl2}
                       isFlipped={isFlipped}
+                      delayMs={isPeeking ? 0 : (row + col) * 45}
                       onHoverTile={handleTileHover}
                     />
                   )
