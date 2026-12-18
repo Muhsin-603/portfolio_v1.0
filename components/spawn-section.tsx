@@ -2,7 +2,7 @@
 
 import { useGame } from "@/lib/game-context"
 import { defaultSpawnContent } from "@/lib/portfolio-defaults"
-import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 
 interface SpawnSectionProps {
   isActive: boolean
@@ -37,8 +37,14 @@ interface TileFlipState {
   flipped: boolean
 }
 
-function getSliceStyle(row: number, col: number, src: string, primaryUrl: string, secondaryUrl: string): CSSProperties {
-  // Match framing between uploaded primaryUrl and tighter secondary portrait
+function getSliceStyle(
+  row: number,
+  col: number,
+  src: string,
+  primaryUrl: string,
+  secondaryUrl: string,
+): CSSProperties {
+  // Using <img className="object-cover"> preserves natural aspect ratio (crop, never stretch)
   const needsScale = src === primaryUrl && primaryUrl !== secondaryUrl
   if (needsScale) {
     return {
@@ -49,7 +55,6 @@ function getSliceStyle(row: number, col: number, src: string, primaryUrl: string
       top: `calc(${-row * 100}% - 52.5%)`,
     }
   }
-  // Subtle photo misalignment for alternate portraits inside aligned tiles (negative shift + 106% avoids edge gaps)
   const isAlternate = src !== primaryUrl
   if (isAlternate) {
     return {
@@ -68,6 +73,83 @@ function getSliceStyle(row: number, col: number, src: string, primaryUrl: string
     top: `${-row * 100}%`,
   }
 }
+
+interface CollageTileProps {
+  index: number
+  row: number
+  col: number
+  isInner: boolean
+  frontSrc: string
+  backSrc: string
+  primaryUrl: string
+  secondaryUrl: string
+  isFlipped: boolean
+  onHoverTile: (index: number) => void
+}
+
+const CollageTile = memo(function CollageTile({
+  index,
+  row,
+  col,
+  isInner,
+  frontSrc,
+  backSrc,
+  primaryUrl,
+  secondaryUrl,
+  isFlipped,
+  onHoverTile,
+}: CollageTileProps) {
+  return (
+    <div
+      onMouseEnter={() => onHoverTile(index)}
+      style={{
+        perspective: "600px",
+        opacity: isInner
+          ? "calc(max(0, 1 - max(0, (var(--p) - 0.5) * 2)))"
+          : "calc(max(0, 1 - var(--p) * 1.4))",
+      }}
+      className="relative w-full h-full"
+    >
+      <div
+        style={{
+          transformStyle: "preserve-3d",
+          transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg) translateZ(0)",
+        }}
+        className="relative w-full h-full transition-transform duration-500 ease-out"
+      >
+        <div
+          style={{ backfaceVisibility: "hidden" }}
+          className="absolute inset-0 overflow-hidden border-[0.5px] border-background"
+        >
+          <img
+            src={frontSrc}
+            alt=""
+            decoding="async"
+            draggable={false}
+            style={getSliceStyle(row, col, frontSrc, primaryUrl, secondaryUrl)}
+            className="absolute object-cover grayscale pointer-events-none"
+          />
+        </div>
+        <div
+          style={{
+            backfaceVisibility: "hidden",
+            transform: "rotateY(180deg)",
+          }}
+          className="absolute inset-0 overflow-hidden border-[0.5px] border-background"
+        >
+          <img
+            src={backSrc}
+            alt=""
+            decoding="async"
+            draggable={false}
+            style={getSliceStyle(row, col, backSrc, primaryUrl, secondaryUrl)}
+            className="absolute object-cover pointer-events-none"
+          />
+        </div>
+      </div>
+    </div>
+  )
+})
 
 export function SpawnSection({ isActive, data }: SpawnSectionProps) {
   const name = typeof data?.name === "string" && data.name ? data.name : defaultSpawnContent.name
@@ -92,8 +174,9 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
   )
   const { state, visitArea, incrementClick, discoverLore } = useGame()
   const [showLoreModal, setShowLoreModal] = useState(false)
-  const [isCollageInteractive, setIsCollageInteractive] = useState(true)
   const [tileStates, setTileStates] = useState<Record<number, TileFlipState>>({})
+  const isInteractiveRef = useRef(true)
+  const lastScrollTimeRef = useRef(0)
   const lastHoverRef = useRef<Record<number, number>>({})
   const sectionRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -110,45 +193,32 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
       const tp = Math.min(1, Math.max(0, (p - 0.15) / 0.85))
       stage.style.setProperty("--p", p.toFixed(4))
       stage.style.setProperty("--tp", tp.toFixed(4))
-      const interactive = p <= 0.35
-      setIsCollageInteractive((prev) => (prev === interactive ? prev : interactive))
+      isInteractiveRef.current = p <= 0.35
     }
 
-    const step = () => {
+    const updateFromScroll = () => {
       rafId = 0
-      const distance = Math.min(460, Math.max(260, window.innerHeight * 0.5))
+      const distance = Math.min(200, Math.max(120, window.innerHeight * 0.22))
       const linear = Math.min(1, Math.max(0, window.scrollY / distance))
       const target = linear * linear * (3 - 2 * linear)
-      const next = currentProgressRef.current + (target - currentProgressRef.current) * 0.085
-
-      if (Math.abs(target - next) < 0.001) {
-        currentProgressRef.current = target
-        applyCssVars(target)
-        return
-      }
-
-      currentProgressRef.current = next
-      applyCssVars(next)
-      rafId = window.requestAnimationFrame(step)
+      currentProgressRef.current = target
+      applyCssVars(target)
     }
 
-    const scheduleStep = () => {
+    const scheduleUpdate = () => {
+      lastScrollTimeRef.current = Date.now()
       if (rafId) return
-      rafId = window.requestAnimationFrame(step)
+      rafId = window.requestAnimationFrame(updateFromScroll)
     }
 
-    const initialDistance = Math.min(460, Math.max(260, window.innerHeight * 0.5))
-    const initialLinear = Math.min(1, Math.max(0, window.scrollY / initialDistance))
-    const initialP = initialLinear * initialLinear * (3 - 2 * initialLinear)
-    currentProgressRef.current = initialP
-    applyCssVars(initialP)
+    updateFromScroll()
 
-    window.addEventListener("scroll", scheduleStep, { passive: true })
-    window.addEventListener("resize", scheduleStep, { passive: true })
+    window.addEventListener("scroll", scheduleUpdate, { passive: true })
+    window.addEventListener("resize", scheduleUpdate, { passive: true })
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId)
-      window.removeEventListener("scroll", scheduleStep)
-      window.removeEventListener("resize", scheduleStep)
+      window.removeEventListener("scroll", scheduleUpdate)
+      window.removeEventListener("resize", scheduleUpdate)
     }
   }, [])
 
@@ -164,8 +234,9 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
   }, [])
 
   useEffect(() => {
+    const count = window.innerWidth < 768 ? 8 : 14
     setParticles(
-      Array.from({ length: 20 }, (_unused, index) => ({
+      Array.from({ length: count }, (_unused, index) => ({
         id: index,
         x: Math.random() * 100,
         y: Math.random() * 100,
@@ -192,8 +263,8 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
 
   const photoCount = collagePhotos.length
 
-  const flipTileToRandom = (index: number, fromHover = false) => {
-    if (!isCollageInteractive || photoCount === 0) return
+  const flipTileToRandom = useCallback((index: number, fromHover = false) => {
+    if (!isInteractiveRef.current || photoCount === 0) return
     if (fromHover) {
       const now = Date.now()
       if (now - (lastHoverRef.current[index] ?? 0) < 350) return
@@ -222,16 +293,25 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
         },
       }
     })
-  }
+  }, [photoCount])
+
+  const handleTileHover = useCallback(
+    (index: number) => {
+      flipTileToRandom(index, true)
+    },
+    [flipTileToRandom],
+  )
 
   useEffect(() => {
-    if (!isCollageInteractive || photoCount <= 1) return
+    if (photoCount <= 1) return
     const intervalId = window.setInterval(() => {
+      if (!isInteractiveRef.current) return
+      if (Date.now() - lastScrollTimeRef.current < 250) return
       const randomTile = ACTIVE_TILES[Math.floor(Math.random() * ACTIVE_TILES.length)]
       flipTileToRandom(randomTile)
     }, 650)
     return () => window.clearInterval(intervalId)
-  }, [isCollageInteractive, photoCount])
+  }, [photoCount, flipTileToRandom])
 
   const initialStageStyle = {
     "--p": 0,
@@ -239,8 +319,8 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
   } as CSSProperties
 
   return (
-    <div ref={sectionRef} style={{ overflowAnchor: "none" }} className="relative min-h-[160vh] overflow-x-clip">
-      <div className="sticky top-0 min-h-screen flex items-center justify-center relative overflow-hidden py-16 sm:py-20 px-4 sm:px-6">
+    <div ref={sectionRef} style={{ overflowAnchor: "none" }} className="relative min-h-[115dvh] md:min-h-[120vh] overflow-x-clip">
+      <div className="sticky top-0 min-h-[calc(100dvh-7rem)] md:min-h-screen flex items-center justify-center relative overflow-hidden py-6 sm:py-16 px-4 sm:px-6">
         <div
           className="absolute inset-0 opacity-5"
           style={{
@@ -274,7 +354,7 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
         >
           {/* Desktop RPG HUD Side Rails */}
           <div
-            style={{ opacity: "calc(max(0.15, 1 - var(--p) * 0.85))" }}
+            style={{ opacity: "calc(max(0, 1 - var(--p) * 1.4))" }}
             className="hidden md:flex absolute inset-y-24 left-6 lg:left-12 flex-col justify-between items-start text-left pointer-events-none select-none font-mono text-[11px] tracking-widest text-foreground/45"
           >
             <div className="border-l border-t border-accent/40 pl-3 pt-2 space-y-1">
@@ -283,13 +363,13 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
             </div>
             <div className="h-24 w-px bg-gradient-to-b from-transparent via-accent/30 to-transparent ml-1" />
             <div className="border-l border-b border-accent/40 pl-3 pb-2 space-y-1">
-              <p>AREAS {state.visitedAreas.length}/6</p>
+              <p>AREAS {state.visitedAreas.length}</p>
               <p className="text-accent/70">STATUS: ONLINE</p>
             </div>
           </div>
 
           <div
-            style={{ opacity: "calc(max(0.15, 1 - var(--p) * 0.85))" }}
+            style={{ opacity: "calc(max(0, 1 - var(--p) * 1.4))" }}
             className="hidden md:flex absolute inset-y-24 right-6 lg:right-12 flex-col justify-between items-end text-right pointer-events-none select-none font-mono text-[11px] tracking-widest text-foreground/45"
           >
             <div className="border-r border-t border-accent/40 pr-3 pt-2 space-y-1">
@@ -302,9 +382,19 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
               <p className="text-accent/70">SCROLL TO REVEAL ↓</p>
             </div>
           </div>
-          <div className="mb-10 sm:mb-14">
-            <p className="text-accent text-xs sm:text-sm tracking-[0.5em] mb-4 sm:mb-6 animate-pulse font-medium">YOU ARE VIEWING</p>
-            <h1 className="text-5xl sm:text-7xl md:text-9xl text-foreground mb-4 sm:mb-6 tracking-wider font-heading">{name}</h1>
+          {/* Mobile RPG HUD Strip */}
+          <div
+            style={{ opacity: "calc(max(0, 1 - var(--p) * 1.4))" }}
+            className="flex md:hidden items-center justify-between gap-2 max-w-xs mx-auto mb-5 px-3 py-1.5 border border-accent/30 bg-secondary/40 font-mono text-[10px] tracking-widest text-foreground/60"
+          >
+            <span className="text-accent/80">01 // SPAWN</span>
+            <span>LVL {state.level}</span>
+            <span>AREAS {state.visitedAreas.length}</span>
+          </div>
+
+          <div className="mb-6 sm:mb-12">
+            <p className="text-accent text-xs sm:text-sm tracking-[0.5em] mb-3 sm:mb-5 animate-pulse font-medium">YOU ARE VIEWING</p>
+            <h1 className="text-5xl sm:text-7xl md:text-9xl text-foreground mb-3 sm:mb-5 tracking-wider font-heading">{name}</h1>
             <div
               style={{
                 opacity: "var(--tp)",
@@ -356,56 +446,22 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
                   }
                   const frontSrc = collagePhotos[tile.frontIdx % photoCount] ?? portraitUrl
                   const backSrc = collagePhotos[tile.backIdx % photoCount] ?? portraitUrl2
-                  const isFlipped = isCollageInteractive && tile.flipped
+                  const isFlipped = tile.flipped
 
                   return (
-                    <div
+                    <CollageTile
                       key={index}
-                      onMouseEnter={() => flipTileToRandom(index, true)}
-                      style={{
-                        perspective: "600px",
-                        opacity: isInner
-                          ? "calc(max(0, 1 - max(0, (var(--p) - 0.5) * 2)))"
-                          : "calc(max(0, 1 - var(--p) * 1.4))",
-                      }}
-                      className="relative w-full h-full"
-                    >
-                      <div
-                        style={{
-                          transformStyle: "preserve-3d",
-                          transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg) translateZ(0)",
-                        }}
-                        className="relative w-full h-full transition-transform duration-500 ease-out will-change-transform"
-                      >
-                        <div
-                          style={{ backfaceVisibility: "hidden" }}
-                          className="absolute inset-0 overflow-hidden border-[0.5px] border-background"
-                        >
-                          <img
-                            src={frontSrc}
-                            alt=""
-                            draggable={false}
-                            style={getSliceStyle(row, col, frontSrc, portraitUrl, portraitUrl2)}
-                            className="absolute object-cover grayscale group-hover:grayscale-0 transition-all duration-500 pointer-events-none"
-                          />
-                        </div>
-                        <div
-                          style={{
-                            backfaceVisibility: "hidden",
-                            transform: "rotateY(180deg)",
-                          }}
-                          className="absolute inset-0 overflow-hidden border-[0.5px] border-background"
-                        >
-                          <img
-                            src={backSrc}
-                            alt=""
-                            draggable={false}
-                            style={getSliceStyle(row, col, backSrc, portraitUrl, portraitUrl2)}
-                            className="absolute object-cover pointer-events-none"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                      index={index}
+                      row={row}
+                      col={col}
+                      isInner={isInner}
+                      frontSrc={frontSrc}
+                      backSrc={backSrc}
+                      primaryUrl={portraitUrl}
+                      secondaryUrl={portraitUrl2}
+                      isFlipped={isFlipped}
+                      onHoverTile={handleTileHover}
+                    />
                   )
                 })}
 
@@ -442,7 +498,6 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
           </button>
 
           <div
-            aria-hidden={!isCollageInteractive ? false : undefined}
             style={{
               opacity: "var(--tp)",
               transform: "translate3d(0, calc((1 - var(--tp)) * 32px), 0)",
@@ -457,11 +512,14 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
             </p>
           </div>
 
-          <div className="mt-10 sm:mt-16 animate-bounce">
-            <div className="w-8 h-12 border-2 border-accent/50 rounded-full mx-auto flex justify-center pt-3">
-              <div className="w-1.5 h-4 bg-accent rounded-full animate-pulse" />
+          <div className="mt-4 sm:mt-12 animate-bounce">
+            <div className="w-7 h-10 sm:w-8 sm:h-12 border-2 border-accent/50 rounded-full mx-auto flex justify-center pt-2.5 sm:pt-3">
+              <div className="w-1.5 h-3.5 sm:h-4 bg-accent rounded-full animate-pulse" />
             </div>
-            <p className="text-foreground/50 text-sm mt-3 tracking-wide">Press M for Map</p>
+            <p className="text-foreground/50 text-xs sm:text-sm mt-2 sm:mt-3 tracking-wide">
+              <span className="md:hidden">Scroll to reveal • Press M for Map</span>
+              <span className="hidden md:inline">Press M for Map</span>
+            </p>
           </div>
         </div>
       </div>

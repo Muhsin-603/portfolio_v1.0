@@ -98,6 +98,44 @@ function parseNumber(value: string, fallback = 0): number {
   return Number.isFinite(parsed) ? parsed : fallback
 }
 
+async function compressImageForUpload(file: File, maxDimension: number): Promise<File> {
+  if (!file.type.startsWith("image/") || file.type === "image/svg+xml" || file.type === "image/gif") {
+    return file
+  }
+
+  try {
+    const bitmapUrl = URL.createObjectURL(file)
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const element = new Image()
+      element.onload = () => resolve(element)
+      element.onerror = () => reject(new Error("Image decode failed"))
+      element.src = bitmapUrl
+    })
+    URL.revokeObjectURL(bitmapUrl)
+
+    const scale = Math.min(1, maxDimension / Math.max(img.width, img.height))
+    const targetWidth = Math.max(1, Math.round(img.width * scale))
+    const targetHeight = Math.max(1, Math.round(img.height * scale))
+
+    const canvas = document.createElement("canvas")
+    canvas.width = targetWidth
+    canvas.height = targetHeight
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return file
+
+    ctx.drawImage(img, 0, 0, targetWidth, targetHeight)
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((result) => resolve(result), "image/webp", 0.82),
+    )
+
+    if (!blob || blob.size >= file.size) return file
+    const webpName = file.name.replace(/\.[^.]+$/, "") + ".webp"
+    return new File([blob], webpName, { type: "image/webp" })
+  } catch {
+    return file
+  }
+}
+
 export default function AdminPage() {
   const supabase = getSupabaseClient()
   const [session, setSession] = useState<Session | null>(null)
@@ -489,10 +527,12 @@ export default function AdminPage() {
     setErrorMessage("")
     setStatusMessage("")
 
-    const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-")
+    const maxDim = folder === "spawn" ? 900 : 1200
+    const processedFile = await compressImageForUpload(file, maxDim)
+    const safeName = processedFile.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-")
     const objectPath = `${folder}/${Date.now()}-${safeName}`
 
-    const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(objectPath, file, {
+    const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(objectPath, processedFile, {
       upsert: false,
     })
 
@@ -502,7 +542,7 @@ export default function AdminPage() {
     }
 
     const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(objectPath)
-    setStatusMessage(`Uploaded ${file.name}. Click Save Section to apply.`)
+    setStatusMessage(`Uploaded ${processedFile.name}. Click Save Section to apply.`)
     return data.publicUrl
   }
 
@@ -679,10 +719,12 @@ export default function AdminPage() {
       setErrorMessage("")
       setStatusMessage("")
 
-      const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-")
+      const maxDim = folder === "spawn" ? 900 : 1200
+      const processedFile = await compressImageForUpload(file, maxDim)
+      const safeName = processedFile.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-")
       const objectPath = `${folder}/${Date.now()}-${safeName}`
 
-      const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(objectPath, file, {
+      const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(objectPath, processedFile, {
         upsert: false,
       })
 
@@ -692,7 +734,7 @@ export default function AdminPage() {
       }
 
       const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(objectPath)
-      setStatusMessage(`Uploaded ${file.name}. Click Save Section to apply.`)
+      setStatusMessage(`Uploaded ${processedFile.name}. Click Save Section to apply.`)
       return data.publicUrl
     }
 
