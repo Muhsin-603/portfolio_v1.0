@@ -2,6 +2,44 @@
 
 import { useGame } from "@/lib/game-context"
 import { useState } from "react"
+import {
+  Award,
+  BookOpen,
+  Clock,
+  Compass,
+  Crown,
+  Gamepad2,
+  Library,
+  Puzzle,
+  ScrollText,
+  Search,
+  Sparkles,
+  Swords,
+  Trophy,
+  Zap,
+  type LucideIcon,
+} from "lucide-react"
+
+const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
+  first_spawn: Swords,
+  explorer: Compass,
+  lore_hunter: ScrollText,
+  puzzle_master: Puzzle,
+  story_seeker: BookOpen,
+  project_viewer: Gamepad2,
+  speed_runner: Zap,
+  curious_one: Search,
+  lore_master: Library,
+  puzzle_solver: Award,
+  secret_finder: Sparkles,
+  dedicated: Clock,
+  completionist: Crown,
+}
+
+function AchievementIcon({ id, className }: { id: string; className?: string }) {
+  const Icon = ACHIEVEMENT_ICONS[id] ?? Trophy
+  return <Icon className={className} />
+}
 
 interface GameHUDProps {
   isHidden: boolean
@@ -53,7 +91,7 @@ export function GameHUD({ isHidden }: GameHUDProps) {
                 onClick={() => setShowAchievements(!showAchievements)}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-accent/20 border border-accent rounded-lg"
               >
-                <span className="text-base">🏆</span>
+                <Trophy className="w-4 h-4 text-accent" />
                 <span className="text-foreground text-xs font-medium">
                   {unlockedAchievements}/{totalAchievements}
                 </span>
@@ -85,7 +123,7 @@ export function GameHUD({ isHidden }: GameHUDProps) {
               onClick={() => setShowAchievements(!showAchievements)}
               className="flex items-center gap-2 px-4 py-2 bg-accent/20 border-2 border-accent rounded-lg hover:bg-accent/30 transition-all duration-300 hover:scale-105"
             >
-              <span className="text-xl">🏆</span>
+              <Trophy className="w-5 h-5 text-accent" />
               <span className="text-foreground text-sm font-medium">
                 {unlockedAchievements}/{totalAchievements}
               </span>
@@ -115,7 +153,7 @@ export function GameHUD({ isHidden }: GameHUDProps) {
                   }`}
               >
                 <div className="flex items-center gap-4">
-                  <span className="text-3xl">{achievement.icon}</span>
+                  <AchievementIcon id={achievement.id} className="w-7 h-7 text-accent shrink-0" />
                   <div className="flex-1">
                     <p className="text-foreground font-bold">{achievement.title}</p>
                     <p className="text-foreground/60 text-sm mt-1">{achievement.description}</p>

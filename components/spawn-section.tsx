@@ -4,6 +4,176 @@ import { useGame } from "@/lib/game-context"
 import { defaultSpawnContent } from "@/lib/portfolio-defaults"
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 
+const WarpedGridCanvas = memo(function WarpedGridCanvas() {
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current
+    const canvas = canvasRef.current
+    if (!wrapper || !canvas) return
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return
+
+    const isFinePointer = window.matchMedia("(pointer: fine)").matches
+    const SPACING = 56
+    const RADIUS = 220
+    const RADIUS_SQ = RADIUS * RADIUS
+    const MAX_PULL = 40
+
+    let width = 0
+    let height = 0
+    let dpr = 1
+    let rafId = 0
+
+    let targetX = 0
+    let targetY = 0
+    let currentX = 0
+    let currentY = 0
+    let targetStrength = 0
+    let currentStrength = 0
+
+    const resize = () => {
+      const rect = wrapper.getBoundingClientRect()
+      width = rect.width
+      height = rect.height
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.min(4096, Math.max(1, Math.round(width * dpr)))
+      canvas.height = Math.min(4096, Math.max(1, Math.round(height * dpr)))
+      draw()
+    }
+
+    const warpPoint = (gx: number, gy: number): [number, number] => {
+      if (currentStrength <= 0.002) return [gx, gy]
+      const dx = currentX - gx
+      const dy = currentY - gy
+      const distSq = dx * dx + dy * dy
+      if (distSq >= RADIUS_SQ || distSq === 0) return [gx, gy]
+      const dist = Math.sqrt(distSq)
+      const falloff = 1 - dist / RADIUS
+      const pull = falloff * falloff * MAX_PULL * currentStrength
+      return [gx - (dx / dist) * pull, gy - (dy / dist) * pull]
+    }
+
+    const draw = () => {
+      if (!width || !height) return
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, width, height)
+      ctx.strokeStyle = "rgba(225, 215, 255, 0.11)"
+      ctx.lineWidth = 1
+
+      const cols = Math.ceil(width / SPACING) + 1
+      const rows = Math.ceil(height / SPACING) + 1
+
+      for (let r = 0; r <= rows; r += 1) {
+        const gy = r * SPACING
+        ctx.beginPath()
+        for (let c = 0; c <= cols; c += 1) {
+          const [wx, wy] = warpPoint(c * SPACING, gy)
+          if (c === 0) ctx.moveTo(wx, wy)
+          else ctx.lineTo(wx, wy)
+        }
+        ctx.stroke()
+      }
+
+      for (let c = 0; c <= cols; c += 1) {
+        const gx = c * SPACING
+        ctx.beginPath()
+        for (let r = 0; r <= rows; r += 1) {
+          const [wx, wy] = warpPoint(gx, r * SPACING)
+          if (r === 0) ctx.moveTo(wx, wy)
+          else ctx.lineTo(wx, wy)
+        }
+        ctx.stroke()
+      }
+    }
+
+    const tick = () => {
+      rafId = 0
+      currentX += (targetX - currentX) * 0.18
+      currentY += (targetY - currentY) * 0.18
+      currentStrength += (targetStrength - currentStrength) * 0.14
+
+      draw()
+
+      const settledStrength = Math.abs(targetStrength - currentStrength) < 0.004
+      const settledPos = Math.abs(targetX - currentX) < 0.5 && Math.abs(targetY - currentY) < 0.5
+      if (!settledStrength || (targetStrength > 0 && !settledPos)) {
+        rafId = window.requestAnimationFrame(tick)
+      } else {
+        currentStrength = targetStrength
+        if (targetStrength === 0) draw()
+      }
+    }
+
+    const scheduleTick = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(tick)
+    }
+
+    const onMouseMove = (event: MouseEvent) => {
+      const rect = wrapper.getBoundingClientRect()
+      const x = event.clientX - rect.left
+      const y = event.clientY - rect.top
+      if (x < -RADIUS || y < -RADIUS || x > rect.width + RADIUS || y > rect.height + RADIUS) {
+        if (targetStrength !== 0) {
+          targetStrength = 0
+          scheduleTick()
+        }
+        return
+      }
+      targetX = x
+      targetY = y
+      if (targetStrength === 0) {
+        currentX = x
+        currentY = y
+      }
+      targetStrength = 1
+      scheduleTick()
+    }
+
+    const onMouseLeave = () => {
+      targetStrength = 0
+      scheduleTick()
+    }
+
+    resize()
+    const resizeObserver = new ResizeObserver(resize)
+    resizeObserver.observe(wrapper)
+
+    if (isFinePointer) {
+      window.addEventListener("mousemove", onMouseMove, { passive: true })
+      document.addEventListener("mouseleave", onMouseLeave)
+    }
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      resizeObserver.disconnect()
+      if (isFinePointer) {
+        window.removeEventListener("mousemove", onMouseMove)
+        document.removeEventListener("mouseleave", onMouseLeave)
+      }
+    }
+  }, [])
+
+  return (
+    <div
+      ref={wrapperRef}
+      aria-hidden="true"
+      style={{
+        maskImage:
+          "linear-gradient(to right, transparent, black 22%, black 78%, transparent), linear-gradient(to bottom, transparent, black 22%, black 78%, transparent)",
+        maskComposite: "intersect",
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent, black 22%, black 78%, transparent), linear-gradient(to bottom, transparent, black 22%, black 78%, transparent)",
+        WebkitMaskComposite: "source-in",
+      }}
+      className="absolute inset-y-12 sm:inset-y-16 inset-x-10 sm:inset-x-24 md:inset-x-36 lg:inset-x-48 pointer-events-none"
+    >
+      <canvas ref={canvasRef} className="w-full h-full block" />
+    </div>
+  )
+})
+
 interface SpawnSectionProps {
   isActive: boolean
   data?: Record<string, unknown>
@@ -180,7 +350,6 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
   const lastHoverRef = useRef<Record<number, number>>({})
   const sectionRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
-  const coordsRef = useRef<HTMLSpanElement>(null)
   const currentProgressRef = useRef(0)
   const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; delay: number; duration: number }>>([])
 
@@ -220,17 +389,6 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
       window.removeEventListener("scroll", scheduleUpdate)
       window.removeEventListener("resize", scheduleUpdate)
     }
-  }, [])
-
-  useEffect(() => {
-    const onMouseMove = (event: MouseEvent) => {
-      if (!coordsRef.current) return
-      const x = String(Math.round(event.clientX)).padStart(4, "0")
-      const y = String(Math.round(event.clientY)).padStart(4, "0")
-      coordsRef.current.textContent = `PTR ${x} : ${y}`
-    }
-    window.addEventListener("mousemove", onMouseMove, { passive: true })
-    return () => window.removeEventListener("mousemove", onMouseMove)
   }, [])
 
   useEffect(() => {
@@ -321,16 +479,7 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
   return (
     <div ref={sectionRef} style={{ overflowAnchor: "none" }} className="relative overflow-x-clip">
       <div className="min-h-[calc(100svh-7rem)] md:min-h-screen flex items-center justify-center relative overflow-hidden py-6 sm:py-16 px-4 sm:px-6">
-        <div
-          className="absolute inset-0 opacity-5"
-          style={{
-            backgroundImage: `
-              linear-gradient(to right, #5F51C2 1px, transparent 1px),
-              linear-gradient(to bottom, #6a5ec5ff 1px, transparent 1px)
-            `,
-            backgroundSize: "60px 60px",
-          }}
-        />
+        <WarpedGridCanvas />
 
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {particles.map((particle) => (
@@ -352,46 +501,6 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
           style={initialStageStyle}
           className="text-center z-10 max-w-4xl mx-auto [--collage-scale:1.25] sm:[--collage-scale:1.45] w-full"
         >
-          {/* Desktop RPG HUD Side Rails */}
-          <div
-            style={{ opacity: "calc(max(0, 1 - var(--p) * 1.4))" }}
-            className="hidden md:flex absolute inset-y-24 left-6 lg:left-12 flex-col justify-between items-start text-left pointer-events-none select-none font-mono text-[11px] tracking-widest text-foreground/45"
-          >
-            <div className="border-l border-t border-accent/40 pl-3 pt-2 space-y-1">
-              <p className="text-accent/80">01 // INITIAL SPAWN</p>
-              <p>LVL {state.level} • {state.totalPoints} XP</p>
-            </div>
-            <div className="h-24 w-px bg-gradient-to-b from-transparent via-accent/30 to-transparent ml-1" />
-            <div className="border-l border-b border-accent/40 pl-3 pb-2 space-y-1">
-              <p>AREAS {state.visitedAreas.length}</p>
-              <p className="text-accent/70">STATUS: ONLINE</p>
-            </div>
-          </div>
-
-          <div
-            style={{ opacity: "calc(max(0, 1 - var(--p) * 1.4))" }}
-            className="hidden md:flex absolute inset-y-24 right-6 lg:right-12 flex-col justify-between items-end text-right pointer-events-none select-none font-mono text-[11px] tracking-widest text-foreground/45"
-          >
-            <div className="border-r border-t border-accent/40 pr-3 pt-2 space-y-1">
-              <span ref={coordsRef} className="block text-accent/80">PTR 0000 : 0000</span>
-              <p>TILES: {photoCount} SOURCES</p>
-            </div>
-            <div className="h-24 w-px bg-gradient-to-b from-transparent via-accent/30 to-transparent mr-1" />
-            <div className="border-r border-b border-accent/40 pr-3 pb-2 space-y-1">
-              <p>HOVER TILES TO FLIP</p>
-              <p className="text-accent/70">SCROLL TO REVEAL ↓</p>
-            </div>
-          </div>
-          {/* Mobile RPG HUD Strip */}
-          <div
-            style={{ opacity: "calc(max(0, 1 - var(--p) * 1.4))" }}
-            className="flex md:hidden items-center justify-between gap-2 max-w-xs mx-auto mb-5 px-3 py-1.5 border border-accent/30 bg-secondary/40 font-mono text-[10px] tracking-widest text-foreground/60"
-          >
-            <span className="text-accent/80">01 // SPAWN</span>
-            <span>LVL {state.level}</span>
-            <span>AREAS {state.visitedAreas.length}</span>
-          </div>
-
           <div className="mb-6 sm:mb-12">
             <p className="text-accent text-xs sm:text-sm tracking-[0.5em] mb-3 sm:mb-5 animate-pulse font-medium">YOU ARE VIEWING</p>
             <h1 className="text-5xl sm:text-7xl md:text-9xl text-foreground mb-3 sm:mb-5 tracking-wider font-heading">{name}</h1>

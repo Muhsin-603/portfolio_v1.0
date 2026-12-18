@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react"
 import { useGame } from "@/lib/game-context"
+import { ScrollText, Star, Trophy } from "lucide-react"
 
 interface Notification {
   id: string
@@ -84,10 +85,10 @@ export function NotificationToast() {
           className="bg-secondary border-2 border-accent p-4 rounded shadow-lg animate-in slide-in-from-right duration-300 min-w-72"
         >
           <div className="flex items-center gap-3">
-            <div className="text-2xl">
-              {notification.type === "achievement" && "🏆"}
-              {notification.type === "lore" && "📜"}
-              {notification.type === "points" && "⭐"}
+            <div className="shrink-0">
+              {notification.type === "achievement" && <Trophy className="w-6 h-6 text-accent" />}
+              {notification.type === "lore" && <ScrollText className="w-6 h-6 text-accent" />}
+              {notification.type === "points" && <Star className="w-6 h-6 text-accent" />}
             </div>
             <div className="flex-1">
               <p className="text-accent text-xs font-bold">{notification.title}</p>
