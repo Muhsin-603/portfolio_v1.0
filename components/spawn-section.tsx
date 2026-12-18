@@ -198,11 +198,11 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
 
     const updateFromScroll = () => {
       rafId = 0
-      const distance = Math.min(200, Math.max(120, window.innerHeight * 0.22))
-      const linear = Math.min(1, Math.max(0, window.scrollY / distance))
-      const target = linear * linear * (3 - 2 * linear)
-      currentProgressRef.current = target
-      applyCssVars(target)
+      const triggered = window.scrollY > 16 ? 1 : 0
+      if (currentProgressRef.current !== triggered) {
+        currentProgressRef.current = triggered
+        applyCssVars(triggered)
+      }
     }
 
     const scheduleUpdate = () => {
@@ -319,8 +319,8 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
   } as CSSProperties
 
   return (
-    <div ref={sectionRef} style={{ overflowAnchor: "none" }} className="relative min-h-[115dvh] md:min-h-[120vh] overflow-x-clip">
-      <div className="sticky top-0 min-h-[calc(100dvh-7rem)] md:min-h-screen flex items-center justify-center relative overflow-hidden py-6 sm:py-16 px-4 sm:px-6">
+    <div ref={sectionRef} style={{ overflowAnchor: "none" }} className="relative overflow-x-clip">
+      <div className="min-h-[calc(100svh-7rem)] md:min-h-screen flex items-center justify-center relative overflow-hidden py-6 sm:py-16 px-4 sm:px-6">
         <div
           className="absolute inset-0 opacity-5"
           style={{
@@ -400,7 +400,7 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
                 opacity: "var(--tp)",
                 transform: "translate3d(0, calc((1 - var(--tp)) * 16px), 0)",
               }}
-              className="flex items-center justify-center gap-4 sm:gap-6 will-change-[transform,opacity]"
+              className="flex items-center justify-center gap-4 sm:gap-6 will-change-[transform,opacity] transition-[transform,opacity] duration-500 ease-out"
             >
               <div className="h-px w-12 sm:w-20 bg-accent/50" />
               <p className="text-foreground/80 text-base sm:text-xl tracking-[0.2em] sm:tracking-[0.3em]">{role}</p>
@@ -427,7 +427,7 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
                 style={{
                   transform: "scale(calc(1 + (var(--collage-scale) - 1) * (1 - var(--p))))",
                 }}
-                className="w-48 h-48 grid grid-cols-6 grid-rows-6 gap-0 will-change-transform origin-center relative"
+                className="w-48 h-48 grid grid-cols-6 grid-rows-6 gap-0 will-change-transform origin-center relative transition-transform duration-500 ease-out"
               >
                 {TILE_INDICES.map((index) => {
                   const row = Math.floor(index / GRID_SIZE)
@@ -502,7 +502,7 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
               opacity: "var(--tp)",
               transform: "translate3d(0, calc((1 - var(--tp)) * 32px), 0)",
             }}
-            className="will-change-[transform,opacity]"
+            className="will-change-[transform,opacity] transition-[transform,opacity] duration-500 ease-out"
           >
             <p className="text-foreground/80 text-base sm:text-lg max-w-xl mx-auto leading-relaxed mb-6 sm:mb-8">
               {tagline}

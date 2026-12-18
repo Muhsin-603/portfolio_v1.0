@@ -65,7 +65,7 @@ export function GameNavigation({ currentSection, onNavigate, isHudHidden, sectio
   }
 
   return (
-    <nav className={`fixed bottom-0 md:bottom-auto left-0 right-0 z-40 px-3 sm:px-4 py-2 bg-secondary/90 md:bg-secondary/80 border-t md:border-t-0 md:border-b border-accent/20 backdrop-blur-sm shadow-lg md:shadow-none transition-all duration-300 ${
+    <nav className={`fixed bottom-0 md:bottom-auto left-0 right-0 z-40 px-3 sm:px-4 py-2 bg-secondary/95 border-t md:border-t-0 md:border-b border-accent/20 shadow-lg md:shadow-none md:transition-[top] md:duration-300 ${
       isHudHidden ? "md:top-0" : "md:top-20"
     }`}>
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">

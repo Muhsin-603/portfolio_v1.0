@@ -29,7 +29,7 @@ export function GameHUD({ isHidden }: GameHUDProps) {
 
   return (
     <>
-      <div className={`fixed top-0 left-0 right-0 z-50 bg-secondary/98 border-b-2 border-accent backdrop-blur-sm transition-transform duration-300 ${
+      <div className={`fixed top-0 left-0 right-0 z-50 bg-secondary/98 border-b-2 border-accent transition-transform duration-300 ${
         isHidden ? "-translate-y-full" : "translate-y-0"
       }`}>
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-2 md:py-4 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-6">

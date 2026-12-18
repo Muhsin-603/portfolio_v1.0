@@ -129,20 +129,27 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
     }
 
     const handleScroll = () => {
-      const currentScrollY = window.scrollY
+      const currentScrollY = Math.max(0, window.scrollY)
+      const delta = currentScrollY - lastScrollY.current
       let nextHideHud = isHudHiddenRef.current
 
-      if (currentScrollY > lastScrollY.current && currentScrollY > 100) {
-        nextHideHud = true
-      } else if (currentScrollY < lastScrollY.current) {
+      if (currentScrollY <= 20) {
         nextHideHud = false
+        lastScrollY.current = currentScrollY
+      } else if (delta > 8 && currentScrollY > 100) {
+        nextHideHud = true
+        lastScrollY.current = currentScrollY
+      } else if (delta < -12) {
+        nextHideHud = false
+        lastScrollY.current = currentScrollY
+      } else if (Math.abs(delta) > 4) {
+        lastScrollY.current = currentScrollY
       }
 
       if (nextHideHud !== isHudHiddenRef.current) {
         isHudHiddenRef.current = nextHideHud
         setHideHud(nextHideHud)
       }
-      lastScrollY.current = currentScrollY
     }
 
     window.addEventListener("scroll", handleScroll, { passive: true })
