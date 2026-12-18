@@ -97,6 +97,7 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
   const lastHoverRef = useRef<Record<number, number>>({})
   const sectionRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const coordsRef = useRef<HTMLSpanElement>(null)
   const currentProgressRef = useRef(0)
   const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; delay: number; duration: number }>>([])
 
@@ -149,6 +150,17 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
       window.removeEventListener("scroll", scheduleStep)
       window.removeEventListener("resize", scheduleStep)
     }
+  }, [])
+
+  useEffect(() => {
+    const onMouseMove = (event: MouseEvent) => {
+      if (!coordsRef.current) return
+      const x = String(Math.round(event.clientX)).padStart(4, "0")
+      const y = String(Math.round(event.clientY)).padStart(4, "0")
+      coordsRef.current.textContent = `PTR ${x} : ${y}`
+    }
+    window.addEventListener("mousemove", onMouseMove, { passive: true })
+    return () => window.removeEventListener("mousemove", onMouseMove)
   }, [])
 
   useEffect(() => {
@@ -258,8 +270,38 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
         <div
           ref={stageRef}
           style={initialStageStyle}
-          className="text-center z-10 max-w-4xl mx-auto [--collage-scale:1.25] sm:[--collage-scale:1.45]"
+          className="text-center z-10 max-w-4xl mx-auto [--collage-scale:1.25] sm:[--collage-scale:1.45] w-full"
         >
+          {/* Desktop RPG HUD Side Rails */}
+          <div
+            style={{ opacity: "calc(max(0.15, 1 - var(--p) * 0.85))" }}
+            className="hidden md:flex absolute inset-y-24 left-6 lg:left-12 flex-col justify-between items-start text-left pointer-events-none select-none font-mono text-[11px] tracking-widest text-foreground/45"
+          >
+            <div className="border-l border-t border-accent/40 pl-3 pt-2 space-y-1">
+              <p className="text-accent/80">01 // INITIAL SPAWN</p>
+              <p>LVL {state.level} • {state.totalPoints} XP</p>
+            </div>
+            <div className="h-24 w-px bg-gradient-to-b from-transparent via-accent/30 to-transparent ml-1" />
+            <div className="border-l border-b border-accent/40 pl-3 pb-2 space-y-1">
+              <p>AREAS {state.visitedAreas.length}/6</p>
+              <p className="text-accent/70">STATUS: ONLINE</p>
+            </div>
+          </div>
+
+          <div
+            style={{ opacity: "calc(max(0.15, 1 - var(--p) * 0.85))" }}
+            className="hidden md:flex absolute inset-y-24 right-6 lg:right-12 flex-col justify-between items-end text-right pointer-events-none select-none font-mono text-[11px] tracking-widest text-foreground/45"
+          >
+            <div className="border-r border-t border-accent/40 pr-3 pt-2 space-y-1">
+              <span ref={coordsRef} className="block text-accent/80">PTR 0000 : 0000</span>
+              <p>TILES: {photoCount} SOURCES</p>
+            </div>
+            <div className="h-24 w-px bg-gradient-to-b from-transparent via-accent/30 to-transparent mr-1" />
+            <div className="border-r border-b border-accent/40 pr-3 pb-2 space-y-1">
+              <p>HOVER TILES TO FLIP</p>
+              <p className="text-accent/70">SCROLL TO REVEAL ↓</p>
+            </div>
+          </div>
           <div className="mb-10 sm:mb-14">
             <p className="text-accent text-xs sm:text-sm tracking-[0.5em] mb-4 sm:mb-6 animate-pulse font-medium">YOU ARE VIEWING</p>
             <h1 className="text-5xl sm:text-7xl md:text-9xl text-foreground mb-4 sm:mb-6 tracking-wider font-heading">{name}</h1>
@@ -337,7 +379,7 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
                       >
                         <div
                           style={{ backfaceVisibility: "hidden" }}
-                          className="absolute inset-0 overflow-hidden border border-background"
+                          className="absolute inset-0 overflow-hidden border-[0.5px] border-background"
                         >
                           <img
                             src={frontSrc}
@@ -352,7 +394,7 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
                             backfaceVisibility: "hidden",
                             transform: "rotateY(180deg)",
                           }}
-                          className="absolute inset-0 overflow-hidden border border-background"
+                          className="absolute inset-0 overflow-hidden border-[0.5px] border-background"
                         >
                           <img
                             src={backSrc}
