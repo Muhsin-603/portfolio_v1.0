@@ -160,10 +160,6 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
         is_active: true,
       }))
 
-  const extraSections = activeSections.filter(
-    (section) => !(KNOWN_SECTION_IDS as readonly string[]).includes(section.id),
-  )
-
   useEffect(() => {
     if (!state.gameStarted) {
       return
@@ -244,7 +240,7 @@ export function GameContent({ initialSections }: { initialSections: PortfolioSec
         currentSection={currentSection}
         onNavigate={handleNavigate}
         isHudHidden={hideHud}
-        extraSections={extraSections}
+        sections={activeSections}
       />
       <NotificationToast />
 

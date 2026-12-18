@@ -7,7 +7,7 @@ interface GameNavigationProps {
   currentSection: string
   onNavigate: (section: string) => void
   isHudHidden: boolean
-  extraSections?: Array<{ id: string; label: string }>
+  sections?: Array<{ id: string; label: string }>
 }
 
 const defaultNavigationItems = [
@@ -19,22 +19,25 @@ const defaultNavigationItems = [
   { id: "puzzle", label: "secrets", shortLabel: "PUZZLE" },
 ]
 
-export function GameNavigation({ currentSection, onNavigate, isHudHidden, extraSections = [] }: GameNavigationProps) {
+const defaultNavigationMap = new Map(defaultNavigationItems.map((item) => [item.id, item]))
+
+export function GameNavigation({ currentSection, onNavigate, isHudHidden, sections }: GameNavigationProps) {
   const { state, resetGame } = useGame()
   const [pendingSection, setPendingSection] = useState<string | null>(null)
   const lockTimerRef = useRef<number | null>(null)
 
-  const mappedExtraSections = extraSections.map((section) => ({
-    id: section.id,
-    label: section.label.toLowerCase(),
-    shortLabel: section.label.slice(0, 8).toUpperCase(),
-  }))
-
-  const navigationItems = [
-    ...defaultNavigationItems.slice(0, 2),
-    ...mappedExtraSections,
-    ...defaultNavigationItems.slice(2),
-  ]
+  const navigationItems =
+    sections && sections.length > 0
+      ? sections.map((section) => {
+          const known = defaultNavigationMap.get(section.id)
+          if (known) return known
+          return {
+            id: section.id,
+            label: section.label.toLowerCase(),
+            shortLabel: section.label.slice(0, 8).toUpperCase(),
+          }
+        })
+      : defaultNavigationItems
 
   useEffect(() => {
     if (pendingSection && currentSection === pendingSection) {

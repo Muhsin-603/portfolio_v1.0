@@ -61,7 +61,7 @@ export function FactionsSection({ isActive, data }: FactionsSectionProps) {
           return (
             <div
               key={faction.id}
-              className={`p-6 border-2 ${safeColor} relative hover:scale-102 transition-transform duration-300`}
+              className={`p-6 border-2 ${safeColor} relative hover:scale-102 transition-transform duration-300 flex flex-col`}
             >
               <div className="flex justify-between items-start mb-4">
                 <div>
@@ -81,11 +81,11 @@ export function FactionsSection({ isActive, data }: FactionsSectionProps) {
                 </span>
               </div>
 
-              <p data-lenis-prevent className="text-foreground/75 text-sm leading-relaxed mb-6 h-20 overflow-y-auto">
+              <p className="text-foreground/75 text-sm leading-relaxed mb-6">
                 {faction.description}
               </p>
 
-              <div className="pt-4 border-t border-accent/10">
+              <div className="mt-auto pt-4 border-t border-accent/10">
                 <div className="flex justify-between text-xs font-mono mb-2">
                   <span>Reputation: {getReputationLevel(safeStanding)}</span>
                   <span>{safeStanding}/100</span>
