@@ -6,6 +6,8 @@ export const defaultSpawnContent = {
   tagline: "Crafting immersive gaming experiences through code.",
   subTagline: "Explore the map to discover my journey, projects, and secrets hidden throughout this portfolio.",
   portraitUrl: "/images/Potrait-1.jpeg",
+  portraitUrl2: "/images/Potrait-1.jpeg",
+  collageUrls: [] as string[],
 }
 
 export const defaultStats = [

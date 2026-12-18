@@ -2,12 +2,71 @@
 
 import { useGame } from "@/lib/game-context"
 import { defaultSpawnContent } from "@/lib/portfolio-defaults"
-import { useEffect, useState } from "react"
-import Image from "next/image"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 
 interface SpawnSectionProps {
   isActive: boolean
   data?: Record<string, unknown>
+}
+
+const GRID_SIZE = 6
+const TILE_INDICES = Array.from({ length: GRID_SIZE * GRID_SIZE }, (_unused, index) => index)
+
+// Asymmetric stepped silhouette on a clean 6x6 grid:
+// Inner 4x4 (rows 1..4, cols 1..4) is always active and settles to the default 128x128 portrait.
+// Outer ring cells are selectively enabled to break the rigid square without scrambling tiles.
+const ACTIVE_OUTER_TILES = new Set([
+  2, 3,       // top edge
+  6, 11,      // row 1 left & right
+  17,         // row 2 right
+  18,         // row 3 left
+  24, 29,     // row 4 left & right
+  32, 34,     // bottom edge
+])
+
+const ACTIVE_TILES = TILE_INDICES.filter((index) => {
+  const row = Math.floor(index / GRID_SIZE)
+  const col = index % GRID_SIZE
+  const isInner = row >= 1 && row <= 4 && col >= 1 && col <= 4
+  return isInner || ACTIVE_OUTER_TILES.has(index)
+})
+
+interface TileFlipState {
+  frontIdx: number
+  backIdx: number
+  flipped: boolean
+}
+
+function getSliceStyle(row: number, col: number, src: string, primaryUrl: string, secondaryUrl: string): CSSProperties {
+  // Match framing between uploaded primaryUrl and tighter secondary portrait
+  const needsScale = src === primaryUrl && primaryUrl !== secondaryUrl
+  if (needsScale) {
+    return {
+      width: `${GRID_SIZE * 125}%`,
+      height: `${GRID_SIZE * 125}%`,
+      maxWidth: "none",
+      left: `calc(${-col * 100}% - 75%)`,
+      top: `calc(${-row * 100}% - 52.5%)`,
+    }
+  }
+  // Subtle photo misalignment for alternate portraits inside aligned tiles (negative shift + 106% avoids edge gaps)
+  const isAlternate = src !== primaryUrl
+  if (isAlternate) {
+    return {
+      width: `${GRID_SIZE * 106}%`,
+      height: `${GRID_SIZE * 106}%`,
+      maxWidth: "none",
+      left: `calc(${-col * 100}% - 10px)`,
+      top: `calc(${-row * 100}% - 8px)`,
+    }
+  }
+  return {
+    width: `${GRID_SIZE * 100}%`,
+    height: `${GRID_SIZE * 100}%`,
+    maxWidth: "none",
+    left: `${-col * 100}%`,
+    top: `${-row * 100}%`,
+  }
 }
 
 export function SpawnSection({ isActive, data }: SpawnSectionProps) {
@@ -21,9 +80,76 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
     typeof data?.portraitUrl === "string" && data.portraitUrl
       ? data.portraitUrl
       : defaultSpawnContent.portraitUrl
+  const portraitUrl2 =
+    typeof data?.portraitUrl2 === "string" && data.portraitUrl2
+      ? data.portraitUrl2
+      : defaultSpawnContent.portraitUrl2
+  const extraCollageUrls = Array.isArray(data?.collageUrls)
+    ? data.collageUrls.filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0)
+    : []
+  const collagePhotos = [portraitUrl, portraitUrl2, ...extraCollageUrls].filter(
+    (url, idx, arr) => Boolean(url) && arr.indexOf(url) === idx,
+  )
   const { state, visitArea, incrementClick, discoverLore } = useGame()
   const [showLoreModal, setShowLoreModal] = useState(false)
+  const [isCollageInteractive, setIsCollageInteractive] = useState(true)
+  const [tileStates, setTileStates] = useState<Record<number, TileFlipState>>({})
+  const lastHoverRef = useRef<Record<number, number>>({})
+  const sectionRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const currentProgressRef = useRef(0)
   const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; delay: number; duration: number }>>([])
+
+  useEffect(() => {
+    let rafId = 0
+
+    const applyCssVars = (p: number) => {
+      const stage = stageRef.current
+      if (!stage) return
+      const tp = Math.min(1, Math.max(0, (p - 0.15) / 0.85))
+      stage.style.setProperty("--p", p.toFixed(4))
+      stage.style.setProperty("--tp", tp.toFixed(4))
+      const interactive = p <= 0.35
+      setIsCollageInteractive((prev) => (prev === interactive ? prev : interactive))
+    }
+
+    const step = () => {
+      rafId = 0
+      const distance = Math.min(460, Math.max(260, window.innerHeight * 0.5))
+      const linear = Math.min(1, Math.max(0, window.scrollY / distance))
+      const target = linear * linear * (3 - 2 * linear)
+      const next = currentProgressRef.current + (target - currentProgressRef.current) * 0.085
+
+      if (Math.abs(target - next) < 0.001) {
+        currentProgressRef.current = target
+        applyCssVars(target)
+        return
+      }
+
+      currentProgressRef.current = next
+      applyCssVars(next)
+      rafId = window.requestAnimationFrame(step)
+    }
+
+    const scheduleStep = () => {
+      if (rafId) return
+      rafId = window.requestAnimationFrame(step)
+    }
+
+    const initialDistance = Math.min(460, Math.max(260, window.innerHeight * 0.5))
+    const initialLinear = Math.min(1, Math.max(0, window.scrollY / initialDistance))
+    const initialP = initialLinear * initialLinear * (3 - 2 * initialLinear)
+    currentProgressRef.current = initialP
+    applyCssVars(initialP)
+
+    window.addEventListener("scroll", scheduleStep, { passive: true })
+    window.addEventListener("resize", scheduleStep, { passive: true })
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      window.removeEventListener("scroll", scheduleStep)
+      window.removeEventListener("resize", scheduleStep)
+    }
+  }, [])
 
   useEffect(() => {
     setParticles(
@@ -52,82 +178,249 @@ export function SpawnSection({ isActive, data }: SpawnSectionProps) {
     }
   }
 
+  const photoCount = collagePhotos.length
+
+  const flipTileToRandom = (index: number, fromHover = false) => {
+    if (!isCollageInteractive || photoCount === 0) return
+    if (fromHover) {
+      const now = Date.now()
+      if (now - (lastHoverRef.current[index] ?? 0) < 350) return
+      lastHoverRef.current[index] = now
+    }
+
+    setTileStates((prev) => {
+      const current = prev[index] ?? {
+        frontIdx: 0,
+        backIdx: photoCount > 1 ? 1 : 0,
+        flipped: false,
+      }
+      const visibleIdx = current.flipped ? current.backIdx : current.frontIdx
+      let nextIdx = visibleIdx
+      if (photoCount > 1) {
+        const offset = 1 + Math.floor(Math.random() * (photoCount - 1))
+        nextIdx = (visibleIdx + offset) % photoCount
+      }
+      const nextFlipped = !current.flipped
+      return {
+        ...prev,
+        [index]: {
+          frontIdx: nextFlipped ? current.frontIdx : nextIdx,
+          backIdx: nextFlipped ? nextIdx : current.backIdx,
+          flipped: nextFlipped,
+        },
+      }
+    })
+  }
+
+  useEffect(() => {
+    if (!isCollageInteractive || photoCount <= 1) return
+    const intervalId = window.setInterval(() => {
+      const randomTile = ACTIVE_TILES[Math.floor(Math.random() * ACTIVE_TILES.length)]
+      flipTileToRandom(randomTile)
+    }, 650)
+    return () => window.clearInterval(intervalId)
+  }, [isCollageInteractive, photoCount])
+
+  const initialStageStyle = {
+    "--p": 0,
+    "--tp": 0,
+  } as CSSProperties
+
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden py-20 px-6">
-      <div
-        className="absolute inset-0 opacity-5"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, #5F51C2 1px, transparent 1px),
-            linear-gradient(to bottom, #6a5ec5ff 1px, transparent 1px)
-          `,
-          backgroundSize: "60px 60px",
-        }}
-      />
+    <div ref={sectionRef} style={{ overflowAnchor: "none" }} className="relative min-h-[160vh] overflow-x-clip">
+      <div className="sticky top-0 min-h-screen flex items-center justify-center relative overflow-hidden py-16 sm:py-20 px-4 sm:px-6">
+        <div
+          className="absolute inset-0 opacity-5"
+          style={{
+            backgroundImage: `
+              linear-gradient(to right, #5F51C2 1px, transparent 1px),
+              linear-gradient(to bottom, #6a5ec5ff 1px, transparent 1px)
+            `,
+            backgroundSize: "60px 60px",
+          }}
+        />
 
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {particles.map((particle) => (
-          <div
-            key={particle.id}
-            className="absolute w-2 h-2 bg-accent/30 rounded-full animate-pulse"
-            style={{
-              left: `${particle.x}%`,
-              top: `${particle.y}%`,
-              animationDelay: `${particle.delay}s`,
-              animationDuration: `${particle.duration}s`,
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="text-center z-10 max-w-4xl mx-auto">
-        <div className="mb-12">
-          <p className="text-accent text-xs sm:text-sm tracking-[0.5em] mb-6 animate-pulse font-medium">YOU ARE VIEWING</p>
-          <h1 className="text-5xl sm:text-7xl md:text-9xl text-foreground mb-6 tracking-wider font-heading">{name}</h1>
-          <div className="flex items-center justify-center gap-4 sm:gap-6">
-            <div className="h-px w-12 sm:w-20 bg-accent/50" />
-            <p className="text-foreground/80 text-base sm:text-xl tracking-[0.2em] sm:tracking-[0.3em]">{role}</p>
-            <div className="h-px w-12 sm:w-20 bg-accent/50" />
-          </div>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {particles.map((particle) => (
+            <div
+              key={particle.id}
+              className="absolute w-2 h-2 bg-accent/30 rounded-full animate-pulse"
+              style={{
+                left: `${particle.x}%`,
+                top: `${particle.y}%`,
+                animationDelay: `${particle.delay}s`,
+                animationDuration: `${particle.duration}s`,
+              }}
+            />
+          ))}
         </div>
 
-        <button
-          onClick={handleLoreClick}
-          className="relative mx-auto w-48 h-48 mb-8 cursor-pointer block group text-left outline-none"
+        <div
+          ref={stageRef}
+          style={initialStageStyle}
+          className="text-center z-10 max-w-4xl mx-auto [--collage-scale:1.25] sm:[--collage-scale:1.45]"
         >
-          <div className="absolute inset-0 border-2 border-accent/30 rotate-45 transform scale-75 transition-transform duration-300 group-hover:scale-80" />
-          <div className="absolute inset-4 border border-accent/50 z-20 group-hover:border-accent transition-colors duration-300" />
-
-          <div className="absolute inset-0 flex items-center justify-center z-10 overflow-hidden">
-            <div className="w-32 h-32 relative">
-              <Image
-                src={portraitUrl}
-                alt={`${name} - ${role}`}
-                fill
-                draggable={false}
-                className="object-cover grayscale hover:grayscale-0 group-hover:scale-105 transition-all duration-500 pointer-events-none"
-              />
+          <div className="mb-10 sm:mb-14">
+            <p className="text-accent text-xs sm:text-sm tracking-[0.5em] mb-4 sm:mb-6 animate-pulse font-medium">YOU ARE VIEWING</p>
+            <h1 className="text-5xl sm:text-7xl md:text-9xl text-foreground mb-4 sm:mb-6 tracking-wider font-heading">{name}</h1>
+            <div
+              style={{
+                opacity: "var(--tp)",
+                transform: "translate3d(0, calc((1 - var(--tp)) * 16px), 0)",
+              }}
+              className="flex items-center justify-center gap-4 sm:gap-6 will-change-[transform,opacity]"
+            >
+              <div className="h-px w-12 sm:w-20 bg-accent/50" />
+              <p className="text-foreground/80 text-base sm:text-xl tracking-[0.2em] sm:tracking-[0.3em]">{role}</p>
+              <div className="h-px w-12 sm:w-20 bg-accent/50" />
             </div>
           </div>
 
-          <div className="absolute -top-2 -left-2 w-4 h-4 border-t-2 border-l-2 border-accent" />
-          <div className="absolute -top-2 -right-2 w-4 h-4 border-t-2 border-r-2 border-accent" />
-          <div className="absolute -bottom-2 -left-2 w-4 h-4 border-b-2 border-l-2 border-accent" />
-          <div className="absolute -bottom-2 -right-2 w-4 h-4 border-b-2 border-r-2 border-accent" />
-        </button>
+          <button
+            onClick={handleLoreClick}
+            aria-label={`${name} - ${role}`}
+            className="relative mx-auto w-48 h-48 mt-4 sm:mt-6 mb-8 sm:mb-10 cursor-pointer block group text-left outline-none"
+          >
+            <div
+              style={{ opacity: "var(--p)" }}
+              className="absolute inset-0 border-2 border-accent/30 rotate-45 transform scale-75 transition-transform duration-300 group-hover:scale-80 pointer-events-none"
+            />
+            <div
+              style={{ opacity: "var(--p)" }}
+              className="absolute inset-4 border border-accent/50 z-20 group-hover:border-accent transition-colors duration-300 pointer-events-none"
+            />
 
-        <p className="text-foreground/80 text-lg max-w-xl mx-auto leading-relaxed mb-8">
-          {tagline}
-        </p>
-        <p className="text-foreground/60 text-base max-w-md mx-auto leading-relaxed">
-          {subTagline}
-        </p>
+            <div className="absolute inset-0 flex items-center justify-center z-10 overflow-visible">
+              <div
+                style={{
+                  transform: "scale(calc(1 + (var(--collage-scale) - 1) * (1 - var(--p))))",
+                }}
+                className="w-48 h-48 grid grid-cols-6 grid-rows-6 gap-0 will-change-transform origin-center relative"
+              >
+                {TILE_INDICES.map((index) => {
+                  const row = Math.floor(index / GRID_SIZE)
+                  const col = index % GRID_SIZE
+                  const isInner = row >= 1 && row <= 4 && col >= 1 && col <= 4
+                  const isActiveOuter = !isInner && ACTIVE_OUTER_TILES.has(index)
 
-        <div className="mt-16 animate-bounce">
-          <div className="w-8 h-12 border-2 border-accent/50 rounded-full mx-auto flex justify-center pt-3">
-            <div className="w-1.5 h-4 bg-accent rounded-full animate-pulse" />
+                  if (!isInner && !isActiveOuter) {
+                    return <div key={index} className="w-full h-full pointer-events-none" />
+                  }
+
+                  const tile = tileStates[index] ?? {
+                    frontIdx: 0,
+                    backIdx: photoCount > 1 ? 1 : 0,
+                    flipped: false,
+                  }
+                  const frontSrc = collagePhotos[tile.frontIdx % photoCount] ?? portraitUrl
+                  const backSrc = collagePhotos[tile.backIdx % photoCount] ?? portraitUrl2
+                  const isFlipped = isCollageInteractive && tile.flipped
+
+                  return (
+                    <div
+                      key={index}
+                      onMouseEnter={() => flipTileToRandom(index, true)}
+                      style={{
+                        perspective: "600px",
+                        opacity: isInner
+                          ? "calc(max(0, 1 - max(0, (var(--p) - 0.5) * 2)))"
+                          : "calc(max(0, 1 - var(--p) * 1.4))",
+                      }}
+                      className="relative w-full h-full"
+                    >
+                      <div
+                        style={{
+                          transformStyle: "preserve-3d",
+                          transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg) translateZ(0)",
+                        }}
+                        className="relative w-full h-full transition-transform duration-500 ease-out will-change-transform"
+                      >
+                        <div
+                          style={{ backfaceVisibility: "hidden" }}
+                          className="absolute inset-0 overflow-hidden border border-background"
+                        >
+                          <img
+                            src={frontSrc}
+                            alt=""
+                            draggable={false}
+                            style={getSliceStyle(row, col, frontSrc, portraitUrl, portraitUrl2)}
+                            className="absolute object-cover grayscale group-hover:grayscale-0 transition-all duration-500 pointer-events-none"
+                          />
+                        </div>
+                        <div
+                          style={{
+                            backfaceVisibility: "hidden",
+                            transform: "rotateY(180deg)",
+                          }}
+                          className="absolute inset-0 overflow-hidden border border-background"
+                        >
+                          <img
+                            src={backSrc}
+                            alt=""
+                            draggable={false}
+                            style={getSliceStyle(row, col, backSrc, portraitUrl, portraitUrl2)}
+                            className="absolute object-cover pointer-events-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+
+                <div
+                  style={{ opacity: "calc(max(0, (var(--p) - 0.45) / 0.55))" }}
+                  className="absolute inset-8 overflow-hidden pointer-events-none"
+                >
+                  <img
+                    src={portraitUrl}
+                    alt=""
+                    draggable={false}
+                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div
+              style={{ opacity: "var(--p)" }}
+              className="absolute -top-2 -left-2 w-4 h-4 border-t-2 border-l-2 border-accent pointer-events-none"
+            />
+            <div
+              style={{ opacity: "var(--p)" }}
+              className="absolute -top-2 -right-2 w-4 h-4 border-t-2 border-r-2 border-accent pointer-events-none"
+            />
+            <div
+              style={{ opacity: "var(--p)" }}
+              className="absolute -bottom-2 -left-2 w-4 h-4 border-b-2 border-l-2 border-accent pointer-events-none"
+            />
+            <div
+              style={{ opacity: "var(--p)" }}
+              className="absolute -bottom-2 -right-2 w-4 h-4 border-b-2 border-r-2 border-accent pointer-events-none"
+            />
+          </button>
+
+          <div
+            aria-hidden={!isCollageInteractive ? false : undefined}
+            style={{
+              opacity: "var(--tp)",
+              transform: "translate3d(0, calc((1 - var(--tp)) * 32px), 0)",
+            }}
+            className="will-change-[transform,opacity]"
+          >
+            <p className="text-foreground/80 text-base sm:text-lg max-w-xl mx-auto leading-relaxed mb-6 sm:mb-8">
+              {tagline}
+            </p>
+            <p className="text-foreground/60 text-sm sm:text-base max-w-md mx-auto leading-relaxed">
+              {subTagline}
+            </p>
           </div>
-          <p className="text-foreground/50 text-sm mt-3 tracking-wide">Press M for Map</p>
+
+          <div className="mt-10 sm:mt-16 animate-bounce">
+            <div className="w-8 h-12 border-2 border-accent/50 rounded-full mx-auto flex justify-center pt-3">
+              <div className="w-1.5 h-4 bg-accent rounded-full animate-pulse" />
+            </div>
+            <p className="text-foreground/50 text-sm mt-3 tracking-wide">Press M for Map</p>
+          </div>
         </div>
       </div>
 

@@ -119,6 +119,8 @@ export default function AdminPage() {
   const [spawnTagline, setSpawnTagline] = useState("")
   const [spawnSubTagline, setSpawnSubTagline] = useState("")
   const [spawnImageUrl, setSpawnImageUrl] = useState("")
+  const [spawnSecondImageUrl, setSpawnSecondImageUrl] = useState("")
+  const [spawnExtraCollageUrls, setSpawnExtraCollageUrls] = useState<string[]>([])
 
   const [statsPortraitUrl, setStatsPortraitUrl] = useState("")
   const [statsBackstory, setStatsBackstory] = useState("")
@@ -173,6 +175,11 @@ export default function AdminPage() {
     setSpawnTagline(asString(content.tagline))
     setSpawnSubTagline(asString(content.subTagline))
     setSpawnImageUrl(asString(content.portraitUrl || content.image, "/images/Potrait-1.jpeg"))
+    setSpawnSecondImageUrl(asString(content.portraitUrl2, "/images/Potrait-1.jpeg"))
+    const rawCollage = Array.isArray(content.collageUrls) ? content.collageUrls : []
+    setSpawnExtraCollageUrls(
+      rawCollage.filter((entry): entry is string => typeof entry === "string"),
+    )
 
     setStatsPortraitUrl(asString(content.portraitUrl))
     setStatsBackstory(asString(content.backstory))
@@ -326,6 +333,8 @@ export default function AdminPage() {
           tagline: spawnTagline,
           subTagline: spawnSubTagline,
           portraitUrl: spawnImageUrl,
+          portraitUrl2: spawnSecondImageUrl.trim() || "/images/Potrait-1.jpeg",
+          collageUrls: spawnExtraCollageUrls.map((url) => url.trim()).filter(Boolean),
         },
       }
     }
@@ -1031,6 +1040,125 @@ export default function AdminPage() {
                               className="w-16 h-16 object-cover rounded border border-accent/30 mt-1"
                             />
                           )}
+                        </div>
+                        <div className="sm:col-span-2 space-y-2">
+                          <label className="block text-xs text-foreground/70">Second Portrait / Collage URL</label>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              type="text"
+                              value={spawnSecondImageUrl}
+                              onChange={(event) => setSpawnSecondImageUrl(event.target.value)}
+                              placeholder="/images/Potrait-1.jpeg or uploaded URL"
+                              className={`${inputClass} flex-1 min-w-50`}
+                            />
+                            <label className="px-3 py-2 border border-accent/50 rounded text-xs text-accent cursor-pointer hover:bg-accent/10">
+                              Upload
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={async (event) => {
+                                  const file = event.target.files?.[0]
+                                  event.target.value = ""
+                                  if (!file) return
+                                  const publicUrl = await uploadImageFile(file, "spawn")
+                                  if (publicUrl) setSpawnSecondImageUrl(publicUrl)
+                                }}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                deleteImageByUrl(spawnSecondImageUrl, () =>
+                                  setSpawnSecondImageUrl("/images/Potrait-1.jpeg"),
+                                )
+                              }
+                              className="px-3 py-2 border border-red-400/50 rounded text-xs text-red-400 hover:bg-red-500/10"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                          {spawnSecondImageUrl && (
+                            <img
+                              src={spawnSecondImageUrl}
+                              alt="Spawn second collage preview"
+                              className="w-16 h-16 object-cover rounded border border-accent/30 mt-1"
+                            />
+                          )}
+                        </div>
+                        <div className="sm:col-span-2 space-y-2 pt-2 border-t border-accent/20">
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="block text-xs text-foreground/70">Extra Collage Portraits</label>
+                            <button
+                              type="button"
+                              onClick={() => setSpawnExtraCollageUrls((prev) => [...prev, ""])}
+                              className="px-2.5 py-1 border border-accent/50 rounded text-xs text-accent hover:bg-accent/10"
+                            >
+                              + Add Photo
+                            </button>
+                          </div>
+                          {spawnExtraCollageUrls.length === 0 && (
+                            <p className="text-xs text-foreground/40">
+                              Optional: add more portraits for tiles to randomly flip through.
+                            </p>
+                          )}
+                          <div className="space-y-3">
+                            {spawnExtraCollageUrls.map((url, idx) => (
+                              <div key={idx} className="space-y-1.5 bg-background/40 p-2.5 rounded border border-accent/20">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <input
+                                    type="text"
+                                    value={url}
+                                    onChange={(event) => {
+                                      const value = event.target.value
+                                      setSpawnExtraCollageUrls((prev) =>
+                                        prev.map((item, i) => (i === idx ? value : item)),
+                                      )
+                                    }}
+                                    placeholder="https://... or /images/..."
+                                    className={`${inputClass} flex-1 min-w-50`}
+                                  />
+                                  <label className="px-3 py-2 border border-accent/50 rounded text-xs text-accent cursor-pointer hover:bg-accent/10">
+                                    Upload
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={async (event) => {
+                                        const file = event.target.files?.[0]
+                                        event.target.value = ""
+                                        if (!file) return
+                                        const publicUrl = await uploadImageFile(file, "spawn")
+                                        if (publicUrl) {
+                                          setSpawnExtraCollageUrls((prev) =>
+                                            prev.map((item, i) => (i === idx ? publicUrl : item)),
+                                          )
+                                        }
+                                      }}
+                                    />
+                                  </label>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      deleteImageByUrl(url, () =>
+                                        setSpawnExtraCollageUrls((prev) => prev.filter((_, i) => i !== idx)),
+                                      )
+                                    }
+                                    className="px-3 py-2 border border-red-400/50 rounded text-xs text-red-400 hover:bg-red-500/10"
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+                                {url && (
+                                  <img
+                                    src={url}
+                                    alt={`Collage preview ${idx + 1}`}
+                                    className="w-14 h-14 object-cover rounded border border-accent/30"
+                                  />
+                                )}
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       </div>
                     )}
